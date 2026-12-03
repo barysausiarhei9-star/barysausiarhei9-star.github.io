@@ -223,6 +223,10 @@
     {
       "ru": "/articles/the-music-of-time/",
       "en": "/en/articles/the-music-of-time/"
+    },
+    {
+      "ru": "/articles/the-clocks-of-god/",
+      "en": "/en/articles/the-clocks-of-god/"
     }
   ],
   "pages": [
@@ -1725,6 +1729,24 @@
       "text_availability": "html_text",
       "rss": true,
       "listing_card": "        <div class=\"item\">\n          <a href=\"/en/articles/the-music-of-time/\">\n            THE MUSIC OF TIME: CRESCENDO AND DIMINUENDO\n          </a>\n        </div>"
+    },
+    {
+      "path": "/articles/the-clocks-of-god/",
+      "title": "ЧАСЫ ГОСПОДА БОГА — Кошка Шредингера",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true,
+      "listing_card": "        <div class=\"item\">\n          <a href=\"/articles/the-clocks-of-god/\">\n            ЧАСЫ ГОСПОДА БОГА\n          </a>\n        </div>"
+    },
+    {
+      "path": "/en/articles/the-clocks-of-god/",
+      "title": "THE CLOCKS OF GOD — Schrödinger’s Cat",
+      "language": "en",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true,
+      "listing_card": "        <div class=\"item\">\n          <a href=\"/en/articles/the-clocks-of-god/\">\n            THE CLOCKS OF GOD\n          </a>\n        </div>"
     }
   ],
   "works": {
@@ -2038,6 +2060,10 @@
       },
       {
         "path": "/articles/the-music-of-time/",
+        "type": "article"
+      },
+      {
+        "path": "/articles/the-clocks-of-god/",
         "type": "article"
       }
     ],

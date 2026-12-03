@@ -52,7 +52,7 @@ class AlbinoBullTests(unittest.TestCase):
 
         def is_new(path):
             # Articles #16 through #27 and page 5 postdate this baseline.
-            return path.endswith(("/articles/the-albino-bull/", "/articles/time-zones-of-the-universe/", "/articles/undoubtedly/", "/articles/the-creators-lot/", "/articles/epatazhka/", "/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/page-5/"))
+            return path.endswith(("/articles/the-albino-bull/", "/articles/time-zones-of-the-universe/", "/articles/undoubtedly/", "/articles/the-creators-lot/", "/articles/epatazhka/", "/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/page-5/"))
 
         catalog = g.load_json(g.ROOT / "publication/catalog.json")
         previous = json.loads(old("publication/catalog.json"))

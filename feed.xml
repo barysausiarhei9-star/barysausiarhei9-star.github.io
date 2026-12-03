@@ -851,5 +851,17 @@
       <guid isPermaLink="true">https://schrodingercat.org/en/articles/the-music-of-time/</guid>
       <dc:language>en</dc:language>
     </item>
+    <item>
+      <title>ЧАСЫ ГОСПОДА БОГА — Кошка Шредингера</title>
+      <link>https://schrodingercat.org/articles/the-clocks-of-god/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/articles/the-clocks-of-god/</guid>
+      <dc:language>ru</dc:language>
+    </item>
+    <item>
+      <title>THE CLOCKS OF GOD — Schrödinger’s Cat</title>
+      <link>https://schrodingercat.org/en/articles/the-clocks-of-god/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/en/articles/the-clocks-of-god/</guid>
+      <dc:language>en</dc:language>
+    </item>
   </channel>
 </rss>
