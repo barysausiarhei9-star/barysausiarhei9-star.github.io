@@ -868,6 +868,14 @@
       "rss": true
     },
     {
+      "path": "/poeziya/den-v-tishi/",
+      "title": "ДЕНЬ В ТИШИ — Кошка Шрёдингера",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true
+    },
+    {
       "path": "/poeziya/endemik/",
       "title": "ЭНДЕМИК — Кошка Шрёдингера",
       "language": "ru",
@@ -1884,6 +1892,10 @@
       },
       {
         "path": "/poeziya/obmanutye/",
+        "type": "poem"
+      },
+      {
+        "path": "/poeziya/den-v-tishi/",
         "type": "poem"
       },
       {

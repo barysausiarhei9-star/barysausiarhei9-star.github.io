@@ -15,7 +15,7 @@ class CageForGodTests(unittest.TestCase):
             return subprocess.check_output(['git', 'show', baseline + ':' + name], cwd=g.ROOT)
         def is_new(path):
             # Articles #15 through #27 and page 5 postdate this baseline.
-            return path.endswith(('/articles/a-cage-for-god/', '/articles/the-albino-bull/', '/articles/time-zones-of-the-universe/', '/articles/undoubtedly/', '/articles/the-creators-lot/', '/articles/epatazhka/', '/articles/in-another-dimension/', '/articles/the-path-of-progress/', '/articles/negative-time/', '/articles/no-problems/', '/articles/idee-fixe-on-the-multiverse/', '/articles/on-all-kinds-of-mysteries/', '/articles/the-music-of-time/', '/articles/the-clocks-of-god/', '/articles/page-5/'))
+            return path.endswith(('/articles/a-cage-for-god/', '/articles/the-albino-bull/', '/articles/time-zones-of-the-universe/', '/articles/undoubtedly/', '/articles/the-creators-lot/', '/articles/epatazhka/', '/articles/in-another-dimension/', '/articles/the-path-of-progress/', '/articles/negative-time/', '/articles/no-problems/', '/articles/idee-fixe-on-the-multiverse/', '/articles/on-all-kinds-of-mysteries/', '/articles/the-music-of-time/', '/articles/the-clocks-of-god/', '/articles/page-5/', '/poeziya/den-v-tishi/'))
         catalog = g.load_json(g.ROOT / 'publication/catalog.json')
         previous = json.loads(old('publication/catalog.json'))
         catalog['pages'] = [p for p in catalog['pages'] if not is_new(p['path'])]
@@ -23,7 +23,7 @@ class CageForGodTests(unittest.TestCase):
         catalog['works']['items'] = [p for p in catalog['works']['items'] if not is_new(p['path'])]
         self.assertEqual(catalog, previous)
         authored = [p['path'].lstrip('/') + 'index.html' for p in previous['pages']
-                    if not g.is_article_listing(p['path']) and p['path'] not in ('/works/', '/en/works/')]
+                    if not g.is_article_listing(p['path']) and p['path'] not in ('/works/', '/en/works/', '/poeziya/obmanutye/', '/poeziya/page-3/')]
         # The English book edition changed these two pages after the baseline.
         # Pin their complete committed diff; keep every other historical page frozen.
         book_correction = '2ab2a13304a9143a34859be1c17a5facbb31de9a'

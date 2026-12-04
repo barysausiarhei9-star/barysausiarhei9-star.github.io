@@ -75,7 +75,7 @@ class PathOfProgressTests(unittest.TestCase):
             return subprocess.check_output(["git", "show", BASELINE + ":" + name], cwd=g.ROOT)
 
         def is_new(path):
-            return path.endswith(("/articles/" + SLUG + "/", "/articles/negative-time/", "/articles/no-problems/", "/articles/page-5/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/"))
+            return path.endswith(("/articles/" + SLUG + "/", "/articles/negative-time/", "/articles/no-problems/", "/articles/page-5/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/poeziya/den-v-tishi/"))
 
         previous = json.loads(old("publication/catalog.json"))
         current = g.load_json(g.ROOT / "publication/catalog.json")
@@ -88,7 +88,7 @@ class PathOfProgressTests(unittest.TestCase):
         current["works"]["items"] = [p for p in current["works"]["items"] if not is_new(p["path"])]
         self.assertEqual(current, previous)
         for p in previous["pages"]:
-            if g.is_article_listing(p["path"]) or p["path"] in ("/works/", "/en/works/"):
+            if g.is_article_listing(p["path"]) or p["path"] in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/"):
                 continue
             name = p["path"].lstrip("/") + "index.html"
             expected = old(name).decode().replace("\r\n", "\n")

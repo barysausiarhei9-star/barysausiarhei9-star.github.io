@@ -156,7 +156,7 @@ class InAnotherDimensionTests(unittest.TestCase):
             return subprocess.check_output(["git", "show", baseline + ":" + name], cwd=g.ROOT)
 
         def is_new(path):
-            return path.endswith(("/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/page-5/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/"))
+            return path.endswith(("/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/page-5/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/poeziya/den-v-tishi/"))
 
         catalog = g.load_json(g.ROOT / "publication/catalog.json")
         previous = json.loads(old("publication/catalog.json"))
@@ -165,7 +165,7 @@ class InAnotherDimensionTests(unittest.TestCase):
         catalog["works"]["items"] = [w for w in catalog["works"]["items"] if not is_new(w["path"])]
         self.assertEqual(catalog, previous)
         authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
-                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/")]
+                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
         for name in authored:
             expected = old(name).decode().replace("\r\n", "\n")
             self.assertEqual((g.ROOT / name).read_text(encoding="utf8"), expected, name)

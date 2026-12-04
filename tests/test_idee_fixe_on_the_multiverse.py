@@ -38,13 +38,13 @@ class IdeeFixeTests(unittest.TestCase):
             ["git", "show", baseline + ":publication/catalog.json"], cwd=g.ROOT))
         current = g.load_json(g.ROOT / "publication/catalog.json")
         suffixes = ("/articles/idee-fixe-on-the-multiverse/",
-                    "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/")
+                    "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/poeziya/den-v-tishi/")
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not p[field].endswith(suffixes)]
         current["works"]["items"] = [w for w in current["works"]["items"] if not w["path"].endswith(suffixes)]
         self.assertEqual(current, previous)
         authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
-                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/")]
+                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
         self.assertEqual(subprocess.check_output(["git", "diff", baseline, "--", *authored], cwd=g.ROOT), b"")
 
 

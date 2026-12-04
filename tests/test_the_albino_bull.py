@@ -52,7 +52,7 @@ class AlbinoBullTests(unittest.TestCase):
 
         def is_new(path):
             # Articles #16 through #27 and page 5 postdate this baseline.
-            return path.endswith(("/articles/the-albino-bull/", "/articles/time-zones-of-the-universe/", "/articles/undoubtedly/", "/articles/the-creators-lot/", "/articles/epatazhka/", "/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/page-5/"))
+            return path.endswith(("/articles/the-albino-bull/", "/articles/time-zones-of-the-universe/", "/articles/undoubtedly/", "/articles/the-creators-lot/", "/articles/epatazhka/", "/articles/in-another-dimension/", "/articles/the-path-of-progress/", "/articles/negative-time/", "/articles/no-problems/", "/articles/idee-fixe-on-the-multiverse/", "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/page-5/", "/poeziya/den-v-tishi/"))
 
         catalog = g.load_json(g.ROOT / "publication/catalog.json")
         previous = json.loads(old("publication/catalog.json"))
@@ -61,7 +61,7 @@ class AlbinoBullTests(unittest.TestCase):
         catalog["works"]["items"] = [w for w in catalog["works"]["items"] if not is_new(w["path"])]
         self.assertEqual(catalog, previous)
         authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
-                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/")]
+                    if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
         self.assertEqual(subprocess.check_output(["git", "diff", baseline, "--", *authored], cwd=g.ROOT), b"")
         for name, key in (("api/agent-feed/v1.json", "entries"), ("assets/search-index.json", "pages"),
                           ("assets/search-index-en.json", "pages")):

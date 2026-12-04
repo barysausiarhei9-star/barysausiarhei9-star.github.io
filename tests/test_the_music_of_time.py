@@ -21,7 +21,7 @@ def old(name):
 
 
 def is_new(path):
-    return path.endswith(("/articles/" + SLUG + "/", "/articles/the-clocks-of-god/"))
+    return path.endswith(("/articles/" + SLUG + "/", "/articles/the-clocks-of-god/", "/poeziya/den-v-tishi/"))
 
 
 class MusicOfTimeTests(unittest.TestCase):
@@ -102,7 +102,7 @@ class MusicOfTimeTests(unittest.TestCase):
         current["works"]["items"] = [p for p in current["works"]["items"] if not is_new(p["path"])]
         self.assertEqual(current, previous)
         for p in previous["pages"]:
-            if g.is_article_listing(p["path"]) or p["path"] in ("/works/", "/en/works/"):
+            if g.is_article_listing(p["path"]) or p["path"] in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/"):
                 continue
             name = p["path"].lstrip("/") + "index.html"
             self.assertEqual((g.ROOT / name).read_text(encoding="utf8"),

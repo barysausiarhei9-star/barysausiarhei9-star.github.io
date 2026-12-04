@@ -98,7 +98,7 @@ class SearchIndexTests(unittest.TestCase):
 
     def test_inventory_and_no_duplicate_bodies(self):
         by_url = {p["url"]: p for p in self.pages}
-        self.assertEqual(len(by_url), 102)
+        self.assertEqual(len(by_url), 103)
         catalog = {generator.SITE + p["path"]: p for p in self.catalog["pages"]}
         for url, page in by_url.items():
             with self.subTest(url=url):
