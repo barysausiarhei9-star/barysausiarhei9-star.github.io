@@ -7,7 +7,10 @@
   <link rel="stylesheet" href="/assets/style.css" />
   <style>
     @media (width > 940px) {
-      .poem-illustration { transform: translate(-32px, clamp(66px, 6.2vw, 84px)); }
+      .poem-illustration {
+        transform-origin: top left;
+        transform: translate(max(-240px, calc(770px - 100vw)), clamp(40.5px, 3.825vw, 51.75px)) scale(1.05);
+      }
     }
   </style>
   <meta name="author" content="Елена Березина" />
