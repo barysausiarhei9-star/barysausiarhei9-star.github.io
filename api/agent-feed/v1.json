@@ -1630,6 +1630,24 @@
       "text_availability": "html_text"
     },
     {
+      "id": "https://schrodingercat.org/articles/sleep-and-neuroses/",
+      "canonical_url": "https://schrodingercat.org/articles/sleep-and-neuroses/",
+      "language": "ru",
+      "content_type": "text/html",
+      "title": "СОН И НЕВРОЗЫ. ИЛИ-ИЛИ. — Кошка Шредингера",
+      "page_type": "content",
+      "text_availability": "html_text"
+    },
+    {
+      "id": "https://schrodingercat.org/en/articles/sleep-and-neuroses/",
+      "canonical_url": "https://schrodingercat.org/en/articles/sleep-and-neuroses/",
+      "language": "en",
+      "content_type": "text/html",
+      "title": "SLEEP AND NEUROSES. EITHER–OR. — Schrödinger’s Cat",
+      "page_type": "content",
+      "text_availability": "html_text"
+    },
+    {
       "id": "https://schrodingercat.org/articles/page-5/",
       "canonical_url": "https://schrodingercat.org/articles/page-5/",
       "language": "ru",

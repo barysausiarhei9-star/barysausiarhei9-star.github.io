@@ -15,7 +15,7 @@ class CageForGodTests(unittest.TestCase):
             return subprocess.check_output(['git', 'show', baseline + ':' + name], cwd=g.ROOT)
         def is_new(path):
             # Articles #15 through #27 and page 5 postdate this baseline.
-            return path.endswith(('/articles/a-cage-for-god/', '/articles/the-albino-bull/', '/articles/time-zones-of-the-universe/', '/articles/undoubtedly/', '/articles/the-creators-lot/', '/articles/epatazhka/', '/articles/in-another-dimension/', '/articles/the-path-of-progress/', '/articles/negative-time/', '/articles/no-problems/', '/articles/idee-fixe-on-the-multiverse/', '/articles/on-all-kinds-of-mysteries/', '/articles/the-music-of-time/', '/articles/the-clocks-of-god/', '/articles/movement-of-neural-processes/', '/articles/page-5/', '/poeziya/den-v-tishi/'))
+            return path.endswith(('/articles/a-cage-for-god/', '/articles/the-albino-bull/', '/articles/time-zones-of-the-universe/', '/articles/undoubtedly/', '/articles/the-creators-lot/', '/articles/epatazhka/', '/articles/in-another-dimension/', '/articles/the-path-of-progress/', '/articles/negative-time/', '/articles/no-problems/', '/articles/idee-fixe-on-the-multiverse/', '/articles/on-all-kinds-of-mysteries/', '/articles/the-music-of-time/', '/articles/the-clocks-of-god/', '/articles/movement-of-neural-processes/', '/articles/sleep-and-neuroses/', '/articles/page-5/', '/poeziya/den-v-tishi/'))
         catalog = g.load_json(g.ROOT / 'publication/catalog.json')
         previous = json.loads(old('publication/catalog.json'))
         catalog['pages'] = [p for p in catalog['pages'] if not is_new(p['path'])]

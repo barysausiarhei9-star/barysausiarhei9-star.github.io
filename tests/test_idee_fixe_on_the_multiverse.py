@@ -38,7 +38,7 @@ class IdeeFixeTests(unittest.TestCase):
             ["git", "show", baseline + ":publication/catalog.json"], cwd=g.ROOT))
         current = g.load_json(g.ROOT / "publication/catalog.json")
         suffixes = ("/articles/idee-fixe-on-the-multiverse/",
-                    "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/movement-of-neural-processes/", "/poeziya/den-v-tishi/")
+                    "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/movement-of-neural-processes/", "/articles/sleep-and-neuroses/", "/poeziya/den-v-tishi/")
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not p[field].endswith(suffixes)]
         current["works"]["items"] = [w for w in current["works"]["items"] if not w["path"].endswith(suffixes)]

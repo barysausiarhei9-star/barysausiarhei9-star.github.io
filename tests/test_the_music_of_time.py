@@ -21,7 +21,7 @@ def old(name):
 
 
 def is_new(path):
-    return path.endswith(("/articles/" + SLUG + "/", "/articles/the-clocks-of-god/", "/articles/movement-of-neural-processes/", "/poeziya/den-v-tishi/"))
+    return path.endswith(("/articles/" + SLUG + "/", "/articles/the-clocks-of-god/", "/articles/movement-of-neural-processes/", "/articles/sleep-and-neuroses/", "/poeziya/den-v-tishi/"))
 
 
 class MusicOfTimeTests(unittest.TestCase):
@@ -83,7 +83,7 @@ class MusicOfTimeTests(unittest.TestCase):
         previous = json.loads(old("publication/catalog.json"))
         current = g.load_json(g.ROOT / "publication/catalog.json")
         pairs = g.article_pairs(current)
-        self.assertEqual(len(pairs), 46)
+        self.assertEqual(len(pairs), 47)
         for lang in ("ru", "en"):
             self.assertEqual([p[lang]["path"] for p in pairs if not is_new(p[lang]["path"])],
                              [p[lang]["path"] for p in g.article_pairs(previous)])
@@ -96,7 +96,7 @@ class MusicOfTimeTests(unittest.TestCase):
                 counts.append(source.count(b'<div class="item">'))
                 if number < 5:
                     self.assertEqual(source, old(name), name)
-            self.assertEqual(counts, [10, 10, 10, 10, 6])
+            self.assertEqual(counts, [10, 10, 10, 10, 7])
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not is_new(p[field])]
         current["works"]["items"] = [p for p in current["works"]["items"] if not is_new(p["path"])]

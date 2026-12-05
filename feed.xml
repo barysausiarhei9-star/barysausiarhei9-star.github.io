@@ -881,5 +881,17 @@
       <guid isPermaLink="true">https://schrodingercat.org/en/articles/movement-of-neural-processes/</guid>
       <dc:language>en</dc:language>
     </item>
+    <item>
+      <title>СОН И НЕВРОЗЫ. ИЛИ-ИЛИ. — Кошка Шредингера</title>
+      <link>https://schrodingercat.org/articles/sleep-and-neuroses/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/articles/sleep-and-neuroses/</guid>
+      <dc:language>ru</dc:language>
+    </item>
+    <item>
+      <title>SLEEP AND NEUROSES. EITHER–OR. — Schrödinger’s Cat</title>
+      <link>https://schrodingercat.org/en/articles/sleep-and-neuroses/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/en/articles/sleep-and-neuroses/</guid>
+      <dc:language>en</dc:language>
+    </item>
   </channel>
 </rss>
