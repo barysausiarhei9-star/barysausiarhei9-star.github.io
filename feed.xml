@@ -869,5 +869,17 @@
       <guid isPermaLink="true">https://schrodingercat.org/en/articles/the-clocks-of-god/</guid>
       <dc:language>en</dc:language>
     </item>
+    <item>
+      <title>К ВОПРОСУ О ДВИЖЕНИИ ОСНОВНЫХ НЕРВНЫХ ПРОЦЕССОВ ПО КОРЕ ГОЛОВНОГО МОЗГА — Кошка Шредингера</title>
+      <link>https://schrodingercat.org/articles/movement-of-neural-processes/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/articles/movement-of-neural-processes/</guid>
+      <dc:language>ru</dc:language>
+    </item>
+    <item>
+      <title>On the Movement of the Principal Neural Processes Across the Cerebral Cortex — Schrödinger’s Cat</title>
+      <link>https://schrodingercat.org/en/articles/movement-of-neural-processes/</link>
+      <guid isPermaLink="true">https://schrodingercat.org/en/articles/movement-of-neural-processes/</guid>
+      <dc:language>en</dc:language>
+    </item>
   </channel>
 </rss>

@@ -1612,6 +1612,24 @@
       "text_availability": "html_text"
     },
     {
+      "id": "https://schrodingercat.org/articles/movement-of-neural-processes/",
+      "canonical_url": "https://schrodingercat.org/articles/movement-of-neural-processes/",
+      "language": "ru",
+      "content_type": "text/html",
+      "title": "К ВОПРОСУ О ДВИЖЕНИИ ОСНОВНЫХ НЕРВНЫХ ПРОЦЕССОВ ПО КОРЕ ГОЛОВНОГО МОЗГА — Кошка Шредингера",
+      "page_type": "content",
+      "text_availability": "html_text"
+    },
+    {
+      "id": "https://schrodingercat.org/en/articles/movement-of-neural-processes/",
+      "canonical_url": "https://schrodingercat.org/en/articles/movement-of-neural-processes/",
+      "language": "en",
+      "content_type": "text/html",
+      "title": "On the Movement of the Principal Neural Processes Across the Cerebral Cortex — Schrödinger’s Cat",
+      "page_type": "content",
+      "text_availability": "html_text"
+    },
+    {
       "id": "https://schrodingercat.org/articles/page-5/",
       "canonical_url": "https://schrodingercat.org/articles/page-5/",
       "language": "ru",

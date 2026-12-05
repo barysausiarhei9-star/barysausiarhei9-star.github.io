@@ -227,6 +227,10 @@
     {
       "ru": "/articles/the-clocks-of-god/",
       "en": "/en/articles/the-clocks-of-god/"
+    },
+    {
+      "ru": "/articles/movement-of-neural-processes/",
+      "en": "/en/articles/movement-of-neural-processes/"
     }
   ],
   "pages": [
@@ -1755,6 +1759,24 @@
       "text_availability": "html_text",
       "rss": true,
       "listing_card": "        <div class=\"item\">\n          <a href=\"/en/articles/the-clocks-of-god/\">\n            THE CLOCKS OF GOD\n          </a>\n        </div>"
+    },
+    {
+      "path": "/articles/movement-of-neural-processes/",
+      "title": "К ВОПРОСУ О ДВИЖЕНИИ ОСНОВНЫХ НЕРВНЫХ ПРОЦЕССОВ ПО КОРЕ ГОЛОВНОГО МОЗГА — Кошка Шредингера",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true,
+      "listing_card": "        <div class=\"item\">\n          <a href=\"/articles/movement-of-neural-processes/\">\n            К ВОПРОСУ О ДВИЖЕНИИ ОСНОВНЫХ НЕРВНЫХ ПРОЦЕССОВ ПО КОРЕ ГОЛОВНОГО МОЗГА\n          </a>\n        </div>"
+    },
+    {
+      "path": "/en/articles/movement-of-neural-processes/",
+      "title": "On the Movement of the Principal Neural Processes Across the Cerebral Cortex — Schrödinger’s Cat",
+      "language": "en",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true,
+      "listing_card": "        <div class=\"item\">\n          <a href=\"/en/articles/movement-of-neural-processes/\">\n            On the Movement of the Principal Neural Processes Across the Cerebral Cortex\n          </a>\n        </div>"
     }
   ],
   "works": {
@@ -2076,6 +2098,10 @@
       },
       {
         "path": "/articles/the-clocks-of-god/",
+        "type": "article"
+      },
+      {
+        "path": "/articles/movement-of-neural-processes/",
         "type": "article"
       }
     ],
