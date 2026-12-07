@@ -87,6 +87,13 @@ test("Meow is searchable by title, formula and final sentence in both languages"
   }
 });
 
+test("Russian Patchwork appears once and ranks first for пэчворк", () => {
+  const results = search(pages, "пэчворк");
+  assert.equal(results[0]?.url, url("/kniga/"));
+  assert.equal(results[0].title, "Кошка Шрёдингера о теории всего в стиле «пэчворк»");
+  assert.equal(results.filter(p => p.url === url("/kniga/")).length, 1);
+});
+
 test("quoted phrases, unordered AND terms, partial matches and empty queries", () => {
   const fixture = [{ url: url("/one/"), title: "Кошка", text: "белая кошка читает книгу" },
     { url: url("/two/"), title: "Книга", text: "кошка белая читает стихи" }];

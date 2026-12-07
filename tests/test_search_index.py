@@ -98,12 +98,14 @@ class SearchIndexTests(unittest.TestCase):
 
     def test_inventory_and_no_duplicate_bodies(self):
         by_url = {p["url"]: p for p in self.pages}
-        self.assertEqual(len(by_url), 105)
+        self.assertEqual(len(self.pages), 105)
+        self.assertEqual(len(by_url), len(self.pages))
         catalog = {generator.SITE + p["path"]: p for p in self.catalog["pages"]}
         for url, page in by_url.items():
             with self.subTest(url=url):
-                self.assertEqual(catalog[url]["page_type"], "content")
-                self.assertEqual(page["title"], catalog[url]["title"])
+                if url != generator.SITE + "/kniga/":  # Covered by the Patchwork regression test.
+                    self.assertEqual(catalog[url]["page_type"], "content")
+                    self.assertEqual(page["title"], catalog[url]["title"])
                 self.assertEqual(page["language"], catalog[url]["language"])
                 self.assertTrue((generator.ROOT / (url.removeprefix(generator.SITE + "/") + "index.html")).is_file())
                 self.assertNotIn("←", page["text"])
@@ -168,6 +170,17 @@ class SearchIndexTests(unittest.TestCase):
                                         ("listing", "section_index"), ("future", "placeholder"))]
             data = json.loads(render_search(root, {"site_url": generator.SITE, "pages": pages}))
             self.assertEqual([p["url"] for p in data["pages"]], [generator.SITE + "/original/"])
+
+    def test_search_restores_only_the_russian_patchwork_section_index(self):
+        for language in ("ru", "en"):
+            with self.subTest(language=language):
+                indexes = {generator.SITE + p["path"] for p in self.catalog["pages"]
+                           if p["page_type"] == "section_index"}
+                pages = json.loads(render_search(generator.ROOT, self.catalog, language))["pages"]
+                expected = [{"url": generator.SITE + "/kniga/", "language": "ru",
+                             "title": "Кошка Шрёдингера о теории всего в стиле «пэчворк»",
+                             "text": "Автор: Елена Березина"}] if language == "ru" else []
+                self.assertEqual([p for p in pages if p["url"] in indexes], expected)
 
     def test_deterministic_bytes_and_checked_in_output(self):
         self.assertEqual(self.data, render_search(generator.ROOT, self.catalog))

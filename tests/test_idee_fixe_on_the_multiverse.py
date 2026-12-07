@@ -6,6 +6,7 @@ import re
 import subprocess
 import unittest
 
+import books_history
 from tools import generate_publication as g
 
 
@@ -34,18 +35,20 @@ class IdeeFixeTests(unittest.TestCase):
 
     def test_only_new_catalog_records_and_prior_authored_pages_preserved(self):
         baseline = "37fecab2e9381537bf9b53d3720a21bf89769a6b"
-        previous = json.loads(subprocess.check_output(
-            ["git", "show", baseline + ":publication/catalog.json"], cwd=g.ROOT))
+        def old(name):
+            return subprocess.check_output(["git", "show", baseline + ":" + name], cwd=g.ROOT)
+
+        previous = json.loads(old("publication/catalog.json"))
         current = g.load_json(g.ROOT / "publication/catalog.json")
         suffixes = ("/articles/idee-fixe-on-the-multiverse/",
                     "/articles/on-all-kinds-of-mysteries/", "/articles/the-music-of-time/", "/articles/the-clocks-of-god/", "/articles/movement-of-neural-processes/", "/articles/sleep-and-neuroses/", "/poeziya/den-v-tishi/")
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not p[field].endswith(suffixes)]
         current["works"]["items"] = [w for w in current["works"]["items"] if not w["path"].endswith(suffixes)]
-        self.assertEqual(current, previous)
+        self.assertEqual(books_history.historical_catalog(current, previous), previous)
         authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
                     if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
-        self.assertEqual(subprocess.check_output(["git", "diff", baseline, "--", *authored], cwd=g.ROOT), b"")
+        books_history.assert_historical_authored_pages(self, authored, old)
 
 
 if __name__ == "__main__":

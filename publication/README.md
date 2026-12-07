@@ -97,12 +97,14 @@ M1 Git objects; that commit must be available locally. No server is needed.
 - `alternate_groups` is an ordered list of explicit objects with `ru` and
   `en` page paths. Members must exist, have the matching language, be disjoint
   across groups and have HTML link evidence. Group membership is a reviewed
-  decision: a language-switch fallback alone never creates a group. In
-  particular, the Russian book and English book placeholder are not a pair.
+  decision: a language-switch fallback alone never creates a group. The
+  Books catalogs are paired at `/kniga/` and `/en/book/`. Pereborsh has a
+  single Russian work record at `/proza/pereborsh/`.
 - `pages` is in sitemap/Agent Feed order. Each page records its slash-delimited
   `path`, exact decoded HTML `title`, document `language`, reviewed `page_type`,
   `text_availability`, boolean `rss`, and optional `resources`. RSS filters
-  these pages in order and includes only explicitly enabled content pages.
+  these pages in order and includes explicitly enabled content pages plus the
+  Russian Patchwork exception described below.
 - Page IDs and canonical URLs are derived from `site_url` plus `path`.
   Each resource retains its M1 Agent Feed fields (`id`, `url`, `language`,
   `content_type`, `title`); its ID must equal its URL. No media becomes an
@@ -200,8 +202,10 @@ Legacy catalogs without these routes retain the original five-output behavior.
 Each page lists every principal work once, grouped and ordered from `works.items`.
 The interface language selects an existing translation when present; otherwise
 the principal page is linked with an accurate unavailable-language notice.
-Titles are the exact existing page titles, escaped as HTML and marked with their
-actual `lang`. Other-language links retain `hreflang` for their destination while
+Titles come from page metadata, with the site-brand suffix removed. A book
+listed through a section index uses the PDF resource title when available.
+Titles are escaped as HTML and marked with their actual `lang`. Other-language
+links retain `hreflang` for their destination while
 their localized labels inherit the interface language. No fallback becomes a
 translation; parts and excluded information pages are not separate rows.
 
@@ -240,7 +244,7 @@ External URLs, fragments, queries, unknown fields and unsupported versions fail.
 An updated generator still accepts catalogs without `navigation`; older generators
 reject the new field, so ship metadata and validator together.
 
-The initial eight-item order is Home, Articles, Book, Prose, Poetry, About, Search,
+The initial eight-item order is Home, Articles, Books, Prose, Poetry, About, Search,
 Works, with the existing localized labels and destinations. The home destinations
 must use exact matching. Optional `active_pages`, with explicit RU/EN arrays,
 assigns registered pages to an item; exceptions cannot collide or shadow a menu
@@ -352,17 +356,17 @@ indexes in the reviewed local publication diff after editing HTML.
 To publish new RU or EN content, author its HTML and add its reviewed metadata
 to the catalog, then run `--write`, review the five-output diff and run `--check`.
 The matching language index updates automatically; the other index stays unchanged.
-RSS inclusion still requires the page's explicit `rss: true` setting. Do not edit
-search indexes manually. A missing output fails before any writes; restore it from
-Git, then regenerate and check.
+Ordinary RSS inclusion requires the page's explicit `rss: true` setting. Do not
+edit search indexes manually. A missing output fails before any writes; restore
+it from Git, then regenerate and check.
 
-Each index includes only catalog `content` pages with its own language (`ru` or `en`), after
-all existing HTML/resource/schema checks pass. Titles come from the verified
-catalog. The current inventory is 65 Russian entries and 11 English entries.
+Each index includes catalog `content` pages in its own language (`ru` or `en`)
+and the Russian Patchwork exception below, after all existing HTML, resource
+and schema checks pass. Titles come from the verified catalog.
 Text comes only from visible main content, excluding primary headings already
 represented by titles, navigation, back links, novel author labels, footers,
 scripts, forms and artwork captions. Image-only works have searchable titles
-and an empty body. Section listings and placeholders are omitted. Identical
+and an empty body. Other section listings and placeholders are omitted. Identical
 normalized bodies in the same language appear once, with the first sorted
 path retained. Both existing about pages contain distinct text and are included. Output uses sorted
 paths, UTF-8, LF, compact JSON and no timestamps. Existing literary HTML,
@@ -393,3 +397,17 @@ With an existing Playwright installation available to Node (for example via
 1280, 768, 375 and 320 px. It serves only local files, checks canonical links,
 empty states, escaping and fetch recovery, and saves desktop/mobile screenshots
 in the system temporary directory. No dependency is added to the published site.
+
+## Russian Patchwork exception
+
+The Russian Books page at `/kniga/` retains its `section_index` classification
+and `rss: false` setting. It qualifies for Russian search and RSS when it is
+registered as a `book` in `works.items` and its page record includes the Russian
+PDF resource `/assets/books/koshka-shredingera.pdf` with media type
+`application/pdf`.
+
+Both outputs use the PDF resource title and the canonical `/kniga/` page URL.
+Search extracts visible HTML only from `<article id="patchwork">`, with the
+usual text exclusions and any leading copy of the title removed. The RSS item
+uses the page URL as its permalink GUID and `ru` as its language. Search and
+RSS continue to omit `/en/book/` and all other section indexes.

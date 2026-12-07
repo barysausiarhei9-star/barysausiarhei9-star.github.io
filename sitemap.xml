@@ -12,6 +12,8 @@
   </url>
   <url>
     <loc>https://schrodingercat.org/kniga/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://schrodingercat.org/kniga/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://schrodingercat.org/en/book/" />
   </url>
   <url>
     <loc>https://schrodingercat.org/proza/</loc>
@@ -125,6 +127,8 @@
   </url>
   <url>
     <loc>https://schrodingercat.org/en/book/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://schrodingercat.org/kniga/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://schrodingercat.org/en/book/" />
   </url>
   <url>
     <loc>https://schrodingercat.org/en/prose/</loc>

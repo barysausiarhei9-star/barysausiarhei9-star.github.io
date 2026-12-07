@@ -7,6 +7,7 @@ import subprocess
 import unittest
 from xml.etree import ElementTree as ET
 
+import books_history
 from tools import generate_publication as g
 from tools.search_index import SearchText
 
@@ -95,23 +96,22 @@ class MusicOfTimeTests(unittest.TestCase):
                 source = (g.ROOT / name).read_bytes()
                 counts.append(source.count(b'<div class="item">'))
                 if number < 5:
-                    self.assertEqual(source, old(name), name)
+                    self.assertEqual(books_history.historical_menu(source), old(name), name)
             self.assertEqual(counts, [10, 10, 10, 10, 7])
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not is_new(p[field])]
         current["works"]["items"] = [p for p in current["works"]["items"] if not is_new(p["path"])]
-        self.assertEqual(current, previous)
-        for p in previous["pages"]:
-            if g.is_article_listing(p["path"]) or p["path"] in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/"):
-                continue
-            name = p["path"].lstrip("/") + "index.html"
-            self.assertEqual((g.ROOT / name).read_text(encoding="utf8"),
-                             old(name).decode().replace("\r\n", "\n"), name)
+        self.assertEqual(books_history.historical_catalog(current, previous), previous)
+        authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
+                    if not g.is_article_listing(p["path"]) and p["path"] not in (
+                        "/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
+        books_history.assert_historical_authored_pages(self, authored, old)
         for name, key in (("api/agent-feed/v1.json", "entries"), ("assets/search-index.json", "pages"),
                           ("assets/search-index-en.json", "pages")):
             data = json.loads((g.ROOT / name).read_bytes())
             data[key] = [p for p in data[key] if not is_new(p.get("url", p.get("id", "")))]
-            self.assertEqual(data, json.loads(old(name)), name)
+            self.assertEqual(books_history.without_books_records(data, key),
+                             books_history.without_books_records(json.loads(old(name)), key), name)
         def semantics(node):
             return (node.tag, sorted(node.attrib.items()), (node.text or "").strip(),
                     [semantics(child) for child in node])
@@ -121,7 +121,8 @@ class MusicOfTimeTests(unittest.TestCase):
             for node in list(parent):
                 if is_new(node.findtext("link") or node.findtext("{*}loc") or ""):
                     parent.remove(node)
-            self.assertEqual(semantics(tree), semantics(ET.fromstring(old(name))), name)
+            self.assertEqual(semantics(books_history.without_books_xml(tree, name)),
+                             semantics(books_history.without_books_xml(ET.fromstring(old(name)), name)), name)
         catalog = g.load_json(g.ROOT / "publication/catalog.json")
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(catalog)).items():
             self.assertEqual((g.ROOT / name).read_bytes(), expected, name)

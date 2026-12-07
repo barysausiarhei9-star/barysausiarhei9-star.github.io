@@ -235,6 +235,10 @@
     {
       "ru": "/articles/sleep-and-neuroses/",
       "en": "/en/articles/sleep-and-neuroses/"
+    },
+    {
+      "ru": "/kniga/",
+      "en": "/en/book/"
     }
   ],
   "pages": [
@@ -256,11 +260,11 @@
     },
     {
       "path": "/kniga/",
-      "title": "Кошка Шрёдингера о теории всего в стиле «пэчворк»",
+      "title": "Книги — Кошка Шрёдингера",
       "language": "ru",
-      "page_type": "content",
+      "page_type": "section_index",
       "text_availability": "html_text",
-      "rss": true,
+      "rss": false,
       "resources": [
         {
           "id": "https://schrodingercat.org/assets/books/koshka-shredingera.pdf",
@@ -561,11 +565,27 @@
     },
     {
       "path": "/en/book/",
-      "title": "Book — Schrödinger’s Cat",
+      "title": "Books — Schrödinger’s Cat",
       "language": "en",
       "page_type": "section_index",
       "text_availability": "html_text",
-      "rss": false
+      "rss": false,
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/patchwork-en.pdf",
+          "url": "https://schrodingercat.org/assets/books/patchwork-en.pdf",
+          "language": "en",
+          "content_type": "application/pdf",
+          "title": "Schrödinger’s Cat on a Theory of Everything, Patchwork-Style"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/patchwork-en.epub",
+          "url": "https://schrodingercat.org/assets/books/patchwork-en.epub",
+          "language": "en",
+          "content_type": "application/epub+zip",
+          "title": "Schrödinger’s Cat on a Theory of Everything, Patchwork-Style"
+        }
+      ]
     },
     {
       "path": "/en/prose/",
@@ -2175,8 +2195,8 @@
       {
         "id": "book",
         "labels": {
-          "ru": "Книга",
-          "en": "Book"
+          "ru": "Книги",
+          "en": "Books"
         },
         "targets": {
           "ru": "/kniga/",

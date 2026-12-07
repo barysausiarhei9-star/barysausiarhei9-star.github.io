@@ -4,6 +4,7 @@ import re
 import unittest
 import json
 import subprocess
+import books_history
 from tools import generate_publication as g
 
 PARAGRAPHS = {'ru': ['\u2003  1. Создатель системы "ВСЕ СУЩЕЕ" не может находиться ВНЕ системы, так как если он не входит в систему , определяемую как "Все Существующее", то он просто-напросто НЕ СУЩЕCТВУЕТ.', '\u2003  2. Он не может и входить в систему "ВСЕ СУЩЕЕ" как ее часть, наряду со своим творением, потому что часть всегда проще целого, а создатель не может быть проще созданной им системы.', '\u2003  3. Остается единственный выход: отождествить Творца с Творением:\n\u2003  СОЗДАТЕЛЬ ЕСТЬ ВСЕ СУЩЕЕ.'], 'en': ['1. The creator of the system "ALL THAT EXISTS" cannot be OUTSIDE the system, because if he is not included in the system defined as "All That Exists", then he simply DOES NOT EXIST.', '2. Nor can he be part of the system "ALL THAT EXISTS", alongside his creation, because a part is always simpler than the whole, and the creator cannot be simpler than the system he has created.', '3. Only one way out remains: to identify the Creator with Creation:\nTHE CREATOR IS ALL THAT EXISTS.']}
@@ -21,19 +22,22 @@ class CageForGodTests(unittest.TestCase):
         catalog['pages'] = [p for p in catalog['pages'] if not is_new(p['path'])]
         catalog['alternate_groups'] = [p for p in catalog['alternate_groups'] if not is_new(p['ru'])]
         catalog['works']['items'] = [p for p in catalog['works']['items'] if not is_new(p['path'])]
-        self.assertEqual(catalog, previous)
+        self.assertEqual(books_history.historical_catalog(catalog, previous), previous)
         authored = [p['path'].lstrip('/') + 'index.html' for p in previous['pages']
                     if not g.is_article_listing(p['path']) and p['path'] not in ('/works/', '/en/works/', '/poeziya/obmanutye/', '/poeziya/page-3/')]
-        # The English book edition changed these two pages after the baseline.
-        # Pin their complete committed diff; keep every other historical page frozen.
-        book_correction = '2ab2a13304a9143a34859be1c17a5facbb31de9a'
-        expected_diff = subprocess.check_output(
-            ['git', 'diff', baseline, book_correction, '--', 'en/book/index.html', 'en/index.html'], cwd=g.ROOT)
-        self.assertEqual(subprocess.check_output(['git', 'diff', baseline, '--', *authored], cwd=g.ROOT), expected_diff)
+        # The English homepage changed with the earlier English edition.
+        book_release = '2ab2a13304a9143a34859be1c17a5facbb31de9a'
+        def authored_baseline(name):
+            if name == 'en/index.html':
+                return subprocess.check_output(['git', 'show', book_release + ':' + name], cwd=g.ROOT)
+            return old(name)
+
+        books_history.assert_historical_authored_pages(self, authored, authored_baseline)
         for name, key in [('api/agent-feed/v1.json', 'entries'), ('assets/search-index.json', 'pages'), ('assets/search-index-en.json', 'pages')]:
             current = json.loads((g.ROOT / name).read_bytes())
             current[key] = [p for p in current[key] if not is_new(p.get('url', p.get('id', ''))) ]
-            self.assertEqual(current, json.loads(old(name)), name)
+            self.assertEqual(books_history.without_books_records(current, key),
+                             books_history.without_books_records(json.loads(old(name)), key), name)
         # Validate today's listings, then reconstruct the historical listing bytes.
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(
                 g.load_json(g.ROOT / "publication/catalog.json"))).items():

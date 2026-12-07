@@ -5,6 +5,7 @@ import re
 import subprocess
 import unittest
 
+import books_history
 from tools import generate_publication as g
 from tools.search_index import SearchText
 
@@ -90,17 +91,16 @@ class EpatazhkaTests(unittest.TestCase):
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             catalog[key] = [p for p in catalog[key] if not is_new(p[field])]
         catalog["works"]["items"] = [w for w in catalog["works"]["items"] if not is_new(w["path"])]
-        self.assertEqual(catalog, previous)
+        self.assertEqual(books_history.historical_catalog(catalog, previous), previous)
         authored = [p["path"].lstrip("/") + "index.html" for p in previous["pages"]
                     if not g.is_article_listing(p["path"]) and p["path"] not in ("/works/", "/en/works/", "/poeziya/obmanutye/", "/poeziya/page-3/")]
-        for name in authored:
-            expected = old(name).decode().replace("\r\n", "\n")
-            self.assertEqual((g.ROOT / name).read_text(encoding="utf8"), expected, name)
+        books_history.assert_historical_authored_pages(self, authored, old)
         for name, key in (("api/agent-feed/v1.json", "entries"), ("assets/search-index.json", "pages"),
                           ("assets/search-index-en.json", "pages")):
             current = json.loads((g.ROOT / name).read_bytes())
             current[key] = [p for p in current[key] if not is_new(p.get("url", p.get("id", "")))]
-            self.assertEqual(current, json.loads(old(name)), name)
+            self.assertEqual(books_history.without_books_records(current, key),
+                             books_history.without_books_records(json.loads(old(name)), key), name)
         current_catalog = g.load_json(g.ROOT / "publication/catalog.json")
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(current_catalog)).items():
             self.assertEqual((g.ROOT / name).read_bytes(), expected, name)

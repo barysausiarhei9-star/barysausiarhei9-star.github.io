@@ -16,12 +16,12 @@ Discussions of physics, time, cosmology, and philosophy present the author's ref
 - [Download Pereborsh as PDF](https://schrodingercat.org/assets/books/pereborsh.pdf): Russian-language novel.
 - [Download Pereborsh as EPUB](https://schrodingercat.org/assets/books/pereborsh.epub): Russian-language novel.
 
-## Other Russian sections and book
+## Other Russian sections and books
 
 - [Кошка Шрёдингера](https://schrodingercat.org/): Russian homepage.
 - [Поэзия](https://schrodingercat.org/poeziya/): Poems in Russian; the listing spans three pages.
 - [Проза](https://schrodingercat.org/proza/): Prose section featuring «Переборщ».
-- [Кошка Шрёдингера о теории всего в стиле «пэчворк»](https://schrodingercat.org/kniga/): Elena Berezina's Russian-language collection of reflections on physics, cosmology, and philosophy, with a PDF download.
+- [Книги](https://schrodingercat.org/kniga/): Russian Books catalog with the original Patchwork collection (PDF) and Pereborsh, an unfinished Russian-language novel (online, PDF and EPUB).
 - [Download the Russian-language collection as PDF](https://schrodingercat.org/assets/books/koshka-shredingera.pdf): «Кошка Шрёдингера о теории всего в стиле “пэчворк”».
 - [О проекте](https://schrodingercat.org/about/): About text in Russian.
 
@@ -30,7 +30,7 @@ Discussions of physics, time, cosmology, and philosophy present the author's ref
 - [Schrödinger’s Cat](https://schrodingercat.org/en/): English homepage.
 - [Poetry](https://schrodingercat.org/en/poetry/): English availability page linking to Russian poems; English poetry translations are not available on this site.
 - [Prose](https://schrodingercat.org/en/prose/): English availability page linking to the Russian prose and «Переборщ»; no English novel translation is available.
-- [Schrödinger’s Cat on a Theory of Everything, Patchwork-Style](https://schrodingercat.org/en/book/): English translation of Elena Berezina’s book, available to read in the browser and download as PDF or EPUB.
+- [Books](https://schrodingercat.org/en/book/): English Books catalog with the Patchwork translation (PDF and EPUB), its Russian original (PDF), and Pereborsh (Russian only).
 - [About](https://schrodingercat.org/en/about/): About text in English.
 
 ## Site indexes

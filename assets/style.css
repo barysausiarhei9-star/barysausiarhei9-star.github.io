@@ -25,6 +25,7 @@ h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
 .book-art img { display: block; width: 100%; height: auto; box-shadow: 0 12px 28px #0006; }
 .eyebrow { margin: 0 0 16px; color: #c0aa84; font-size: 11px; line-height: 1.5; letter-spacing: .18em; text-transform: uppercase; }
 .featured-book h2 { margin: 0 0 16px; font-size: clamp(25px, 3vw, 35px); line-height: 1.25; overflow-wrap: anywhere; }
+.book-catalog { display: grid; gap: clamp(24px, 4vw, 44px); padding-bottom: 64px; }
 .book-author { margin-bottom: 15px; color: #ded5c6; font-size: 17px; }
 .body-copy { margin-bottom: 20px; color: #b7b1a7; font-size: 16px; line-height: 1.8; }
 .book-format { margin-bottom: 20px; font-size: 12px; color: #aaa193; letter-spacing: .04em; }

@@ -25,8 +25,8 @@
       "canonical_url": "https://schrodingercat.org/kniga/",
       "language": "ru",
       "content_type": "text/html",
-      "title": "Кошка Шрёдингера о теории всего в стиле «пэчворк»",
-      "page_type": "content",
+      "title": "Книги — Кошка Шрёдингера",
+      "page_type": "section_index",
       "text_availability": "html_text",
       "resources": [
         {
@@ -365,9 +365,25 @@
       "canonical_url": "https://schrodingercat.org/en/book/",
       "language": "en",
       "content_type": "text/html",
-      "title": "Book — Schrödinger’s Cat",
+      "title": "Books — Schrödinger’s Cat",
       "page_type": "section_index",
-      "text_availability": "html_text"
+      "text_availability": "html_text",
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/patchwork-en.pdf",
+          "url": "https://schrodingercat.org/assets/books/patchwork-en.pdf",
+          "language": "en",
+          "content_type": "application/pdf",
+          "title": "Schrödinger’s Cat on a Theory of Everything, Patchwork-Style"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/patchwork-en.epub",
+          "url": "https://schrodingercat.org/assets/books/patchwork-en.epub",
+          "language": "en",
+          "content_type": "application/epub+zip",
+          "title": "Schrödinger’s Cat on a Theory of Everything, Patchwork-Style"
+        }
+      ]
     },
     {
       "id": "https://schrodingercat.org/en/prose/",

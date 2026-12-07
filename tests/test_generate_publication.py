@@ -293,36 +293,63 @@ class PublicationTests(unittest.TestCase):
                 current["entries"] = [e for e in current["entries"] if not e["id"].startswith(prefix)
                                       and e["id"] not in added_indexes]
                 # Approved novel/N1 sections replaced four M1 placeholders.
-                # Restore only these two historical fields for the M1 comparison.
+                # Restore the historical fields for the M1 comparison.
                 sections = {"/proza/", "/en/book/", "/en/prose/", "/en/poetry/"}
+                original_books = {e["id"]: e for e in baseline["entries"]
+                                  if e["id"] in {generator.SITE + "/kniga/", generator.SITE + "/en/book/"}}
                 for entry in current["entries"]:
                     if entry["id"] in {generator.SITE + p for p in sections}:
                         entry.update(page_type="placeholder", text_availability="heading_only")
+                    if entry["id"] in original_books:
+                        historical = original_books[entry["id"]]
+                        entry["title"] = historical["title"]
+                        entry["page_type"] = historical["page_type"]
+                        if entry["id"] == generator.SITE + "/en/book/":
+                            del entry["resources"]
                 self.assertEqual(current, baseline)
             else:
                 current = ET.fromstring(data)
+                historical = ET.fromstring(original)
                 parent = current.find("channel") if name == "feed.xml" else current
                 link_tag = "link" if name == "feed.xml" else "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
                 for child in list(parent):
                     link = child.findtext(link_tag) or ""
                     if link.startswith(prefix) or link in added_indexes:
                         parent.remove(child)
-                self.assertEqual(xml_semantics(ET.tostring(current)), xml_semantics(original))
+                    elif name == "sitemap.xml" and link in {generator.SITE + "/kniga/", generator.SITE + "/en/book/"}:
+                        for alternate in child.findall("{http://www.w3.org/1999/xhtml}link"):
+                            child.remove(alternate)
+                self.assertEqual(xml_semantics(ET.tostring(current)), xml_semantics(ET.tostring(historical)))
         catalog, feed, groups = generator.prepare(self.root)
         self.assertEqual(len(feed["entries"]), 179)
-        self.assertEqual(sum(p["rss"] for p in catalog["pages"]), 148)
+        self.assertEqual(sum(p["rss"] for p in catalog["pages"]), 147)
         novel = [p for p in catalog["pages"] if p["path"].startswith("/proza/pereborsh/")]
         self.assertEqual(len(novel), 29)
         self.assertEqual(sum(p["page_type"] == "content" and p["rss"] for p in novel), 28)
-        self.assertEqual(len(catalog["alternate_groups"]), 58)
-        self.assertEqual(len(groups), 116)
-        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 6)
+        self.assertEqual(len(catalog["alternate_groups"]), 59)
+        self.assertEqual(len(groups), 118)
+        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 8)
         self.assertEqual(sum(p["page_type"] == "placeholder" for p in catalog["pages"]), 0)
-        for path in ("/proza/", "/en/book/", "/en/prose/", "/en/poetry/"):
+        for path in ("/proza/", "/kniga/", "/en/book/", "/en/prose/", "/en/poetry/"):
             page = next(p for p in catalog["pages"] if p["path"] == path)
             self.assertEqual((page["page_type"], page["text_availability"], page["rss"]),
                              ("section_index", "html_text", False))
         self.assertEqual(sum(p["text_availability"] == "image_only" for p in catalog["pages"]), 3)
+
+    def test_rss_restores_only_the_russian_patchwork_section_index(self):
+        outputs = generator.render(self.root)
+        feed = json.loads(outputs["api/agent-feed/v1.json"])
+        items = ET.fromstring(outputs["feed.xml"]).findall("channel/item")
+        indexes = {entry["id"] for entry in feed["entries"] if entry["page_type"] == "section_index"}
+        url = generator.SITE + "/kniga/"
+        self.assertIn(url, indexes)
+        section_items = [item for item in items if item.findtext("link") in indexes]
+        self.assertEqual([item.findtext("link") for item in section_items], [url])
+        item = section_items[0]
+        self.assertEqual(item.findtext("title"), "Кошка Шрёдингера о теории всего в стиле «пэчворк»")
+        self.assertEqual(item.findtext("guid"), url)
+        self.assertEqual(item.find("guid").attrib, {"isPermaLink": "true"})
+        self.assertEqual(item.findtext("{http://purl.org/dc/elements/1.1/}language"), "ru")
 
     def test_works_inventory_and_five_output_bytes_are_preserved(self):
         catalog, _, groups = generator.prepare(self.root)
@@ -343,8 +370,9 @@ class PublicationTests(unittest.TestCase):
                           "/en/articles/quiver-of-time-arrows/atlas/"])
         variants = {p for w in works["items"]
                     for p in groups.get(w["path"], {"own": w["path"]}).values()}
-        self.assertEqual(len(variants), 121)
-        self.assertNotIn("/en/book/", variants)
+        self.assertEqual(len(variants), 122)
+        self.assertEqual(groups["/kniga/"], {"ru": "/kniga/", "en": "/en/book/"})
+        self.assertIn("/en/book/", variants)
         self.assertNotIn("/en/prose/", variants)
         self.assertNotIn("/en/poetry/", variants)
         poems = [w["path"] for w in works["items"] if w["type"] == "poem"]
@@ -365,10 +393,37 @@ class PublicationTests(unittest.TestCase):
              '        <div class="item">\n          <a href="/poeziya/den-v-tishi/">ДЕНЬ В ТИШИ</a>\n        </div>\n'),
         ):
             original = subprocess.check_output(["git", "show", before_poem + ":" + path], cwd=ROOT).decode("utf-8")
+            original = original.replace('<a href="/kniga/">Книга</a>', '<a href="/kniga/">Книги</a>')
             self.assertEqual((self.root / path).read_text(encoding="utf-8"),
                              original.replace(anchor, addition + anchor, 1), path)
         for name, data in generator.render(self.root).items():
             self.assertEqual(data, (self.root / name).read_bytes(), name)
+
+    def test_books_catalogs_register_editions_and_keep_pereborsh_in_russian(self):
+        catalog, feed, groups = generator.prepare(self.root)
+        paths = {"ru": "/kniga/", "en": "/en/book/"}
+        metadata = {entry["id"]: entry for entry in feed["entries"]}
+        self.assertEqual(groups["/kniga/"], paths)
+        self.assertNotIn("/proza/pereborsh/", groups)
+        self.assertEqual([(work["path"], work["type"]) for work in catalog["works"]["items"]
+                          if work["type"] in ("book", "novel")],
+                         [("/kniga/", "book"), ("/proza/pereborsh/", "novel")])
+        for language, path in paths.items():
+            with self.subTest(language=language):
+                entry = metadata[generator.SITE + path]
+                self.assertEqual(entry["page_type"], "section_index")
+                files = ["koshka-shredingera.pdf"] if language == "ru" else ["patchwork-en.pdf", "patchwork-en.epub"]
+                self.assertEqual([resource["url"] for resource in entry["resources"]],
+                                 [generator.SITE + "/assets/books/" + file for file in files])
+                source = (self.root / path.lstrip("/") / "index.html").read_text(encoding="utf-8")
+                body = generator.PageHTML(source.split("<main>", 1)[1].split("</main>", 1)[0])
+                self.assertEqual(len(body.matching("h1")), 1)
+                self.assertEqual(len(body.matching("h2")), 2)
+                self.assertIn("Незавершённый роман на русском языке." if language == "ru" else
+                              "Unfinished novel, available only in Russian.", source)
+                links = {a["href"] for a in body.matching("a")}
+                self.assertTrue({"/proza/pereborsh/", "/assets/books/pereborsh.pdf",
+                                 "/assets/books/pereborsh.epub"} <= links)
 
     def test_twins_without_a_paradox_preserves_supplied_text_and_source(self):
         # Supplied paragraphs joined by blank lines; the epigraph uses LF.
@@ -773,12 +828,14 @@ class PublicationTests(unittest.TestCase):
                 for suffix in (" — Кошка Шредингера", " — Кошка Шрёдингера", " — Schrödinger’s Cat"):
                     title = title.removesuffix(suffix)
                 expected_titles.append(title)
+            expected_titles[0] = ("Кошка Шрёдингера о теории всего в стиле «пэчворк»" if ru else
+                                  "Schrödinger’s Cat on a Theory of Everything, Patchwork-Style")
             self.assertEqual(titles, expected_titles)
             for a in primary:
                 self.assertEqual((a["lang"], a["hreflang"]),
                                  (pages[a["href"]]["language"], pages[a["href"]]["language"]))
             translations = [a for a in html.matching("a") if "data-translation" in a]
-            self.assertEqual(len(translations), 47)
+            self.assertEqual(len(translations), 48)
             self.assertTrue(all("lang" not in a for a in translations))
             self.assertTrue(all(a["class"] == "work-language-link" for a in translations))
             for work_path, a in zip([p for p in expected_order if p in groups], translations):
@@ -788,8 +845,8 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(source.count('class="catalog-intro"'), 1)
             self.assertNotIn('class="footer-note"', source)
             if language == "en":
-                self.assertEqual(source.count("<span>Russian only</span>"), 27)
-                self.assertEqual(source.count("<span>English</span>"), 47)
+                self.assertEqual(source.count("<span>Russian only</span>"), 26)
+                self.assertEqual(source.count("<span>English</span>"), 48)
                 self.assertIn('“Russian only” marks untranslated originals.', source)
             else:
                 self.assertEqual(source.count("<span>На русском</span>"), 74)
@@ -927,6 +984,8 @@ class PublicationTests(unittest.TestCase):
 
     def test_works_absence_preserves_legacy_publication_behavior(self):
         legacy = copy.deepcopy(self.catalog)
+        # Compare catalogs without the work that opts Russian Patchwork into discovery.
+        legacy["works"]["items"] = [w for w in legacy["works"]["items"] if w["path"] != "/kniga/"]
         legacy.pop("navigation", None)  # Legacy routes do not include navigation's Works targets.
         legacy["pages"] = [p for p in legacy["pages"] if p["path"] not in generator.WORK_ROUTES.values()]
         legacy["alternate_groups"].remove(generator.WORK_ROUTES)
@@ -934,6 +993,12 @@ class PublicationTests(unittest.TestCase):
             (self.root / name).unlink()
         self.save_catalog(legacy)
         original = generator.render(self.root)
+        self.assertNotIn(generator.SITE + "/kniga/", {
+            item.findtext("link") for item in ET.fromstring(original["feed.xml"]).findall("channel/item")
+        })
+        self.assertNotIn(generator.SITE + "/kniga/", {
+            page["url"] for page in json.loads(original["assets/search-index.json"])["pages"]
+        })
         for name, data in original.items():
             (self.root / name).write_bytes(data)
         legacy.pop("works")
@@ -1030,7 +1095,10 @@ class PublicationTests(unittest.TestCase):
                     self.assertEqual(switches[0].get("aria-current"), "page" if locale == language else None)
                 links = {a["href"] for a in html.matching("a")}
                 self.assertTrue(sources <= links)
-                self.assertTrue({"/kniga/", "/proza/pereborsh/", "/works/" if language == "ru" else "/en/works/"} <= links)
+                book_catalog = "/kniga/" if language == "ru" else "/en/book/"
+                body = (self.root / path.lstrip("/") / "index.html").read_text(encoding="utf-8").split("<main", 1)[1]
+                self.assertIn(f'href="{book_catalog}"', body)
+                self.assertTrue({"/proza/pereborsh/", "/works/" if language == "ru" else "/en/works/"} <= links)
                 self.assertTrue(all(link in registered for link in links if link.startswith("/")))
 
     def test_navigation_active_pages_sections_overrides_and_longest_prefix(self):
@@ -1095,7 +1163,7 @@ class PublicationTests(unittest.TestCase):
         for name in generator.WORK_OUTPUTS:
             original[name] = original[name].replace(b"      " + generator.NAV_START + b"\n", b"").replace(
                 b"      " + generator.NAV_END + b"\n", b"")
-            # The legacy fallback remains the frozen A3.2 eight-item menu.
+            # The legacy fallback keeps the A3.2 eight-item menu order.
             original[name] = re.sub(rb'^        <a href="/(?:en/)?help/">[^\n]*</a>\n',
                                     b"", original[name], flags=re.M)
             (self.root / name).write_bytes(original[name])
@@ -1369,7 +1437,8 @@ class PublicationTests(unittest.TestCase):
             "duplicate translation": lambda c: c["works"]["items"].append(
                 {"path": "/en/articles/the-formula-of-god/", "type": "article"}),
             "index as poem": lambda c: c["works"]["items"].append({"path": "/poeziya/", "type": "poem"}),
-            "unsupported book index": lambda c: c["works"]["items"].append({"path": "/en/book/", "type": "book"}),
+            "duplicate book translation": lambda c: c["works"]["items"].append({"path": "/en/book/", "type": "book"}),
+            "unsupported book index": lambda c: c["works"]["items"].append({"path": "/en/prose/", "type": "book"}),
             "missing novel evidence": lambda c: novel(c).pop("parts"),
             "parts empty": lambda c: novel(c).update(parts=[]),
             "parts string": lambda c: novel(c).update(parts="/proza/pereborsh/vstuplenie/"),
@@ -1392,7 +1461,7 @@ class PublicationTests(unittest.TestCase):
             "unknown exclusion": lambda c: c["works"]["excluded_content"].append("/missing/"),
             "index exclusion": lambda c: c["works"]["excluded_content"].append("/poeziya/"),
             "duplicate exclusion": lambda c: c["works"]["excluded_content"].append("/about/"),
-            "principal exclusion": lambda c: c["works"]["excluded_content"].append("/kniga/"),
+            "principal exclusion": lambda c: c["works"]["excluded_content"].append("/articles/formula-boga/"),
             "translated exclusion": lambda c: c["works"]["excluded_content"].append("/en/articles/the-formula-of-god/"),
             "part exclusion": lambda c: c["works"]["excluded_content"].append("/proza/pereborsh/glava-01/"),
             "missing exclusion": lambda c: c["works"]["excluded_content"].pop(),

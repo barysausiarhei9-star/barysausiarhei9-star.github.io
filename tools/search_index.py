@@ -11,8 +11,9 @@ EXCLUDED = set("header footer nav script style template noscript form button fig
 
 
 class SearchText(HTMLParser):
-    def __init__(self, source):
+    def __init__(self, source, article_id=None):
         super().__init__(convert_charrefs=True)
+        self.article_id = article_id
         self.stack = []
         self.parts = []
         self.feed(source)
@@ -26,7 +27,7 @@ class SearchText(HTMLParser):
         if tag in BLOCK:
             self.parts.append(" ")
         if tag not in VOID:
-            self.stack.append((tag, excluded))
+            self.stack.append((tag, excluded, tag == "article" and attrs.get("id") == self.article_id))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -39,7 +40,9 @@ class SearchText(HTMLParser):
             self.parts.append(" ")
 
     def handle_data(self, data):
-        if any(tag == "main" for tag, _ in self.stack) and not any(x for _, x in self.stack):
+        if (any(tag == "main" for tag, _, _ in self.stack)
+                and not any(excluded for _, excluded, _ in self.stack)
+                and (self.article_id is None or any(in_article for _, _, in_article in self.stack))):
             self.parts.append(data)
 
     @property
@@ -47,21 +50,39 @@ class SearchText(HTMLParser):
         return re.sub(r"\s+", " ", "".join(self.parts)).strip()
 
 
+def russian_patchwork_title(catalog, page):
+    """Keep the original discovery entry for the Russian Patchwork edition."""
+    if (page["path"], page["language"], page["page_type"]) != ("/kniga/", "ru", "section_index"):
+        return None
+    if not any(work["path"] == page["path"] and work["type"] == "book"
+               for work in catalog.get("works", {}).get("items", [])):
+        return None
+    pdf_url = catalog["site_url"] + "/assets/books/koshka-shredingera.pdf"
+    return next((resource["title"] for resource in page.get("resources", [])
+                 if resource["url"] == pdf_url and resource["content_type"] == "application/pdf"), None)
+
+
 def render_search(root, catalog, language="ru"):
     pages, seen = [], set()
     # Stable path order chooses a repeatable canonical result for identical bodies.
     for page in sorted(catalog["pages"], key=lambda p: p["path"]):
-        if page["page_type"] != "content" or page["language"] != language:
+        if page["language"] != language:
             continue
+        patchwork_title = russian_patchwork_title(catalog, page)
+        if page["page_type"] != "content" and patchwork_title is None:
+            continue
+        title = patchwork_title or page["title"]
         body = ""
         if page["text_availability"] == "html_text":
-            body = SearchText((root / (page["path"].lstrip("/") + "index.html"))
-                              .read_text(encoding="utf-8")).text
-        key = (page["language"], body.casefold() if body else page["title"].casefold())
+            source = (root / (page["path"].lstrip("/") + "index.html")).read_text(encoding="utf-8")
+            body = SearchText(source, article_id="patchwork" if patchwork_title else None).text
+            if patchwork_title:
+                body = body.removeprefix(patchwork_title).strip()
+        key = (page["language"], (title if patchwork_title else body or title).casefold())
         if key in seen:
             continue
         seen.add(key)
-        pages.append({"url": catalog["site_url"] + page["path"], "title": page["title"],
+        pages.append({"url": catalog["site_url"] + page["path"], "title": title,
                       "language": page["language"], "text": body})
     return (json.dumps({"version": 1, "pages": pages}, ensure_ascii=False,
                        separators=(",", ":")) + "\n").encode("utf-8")
