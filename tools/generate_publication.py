@@ -177,7 +177,13 @@ def validate_resource(root, page, resource, html):
     require(resource["url"].startswith(SITE + "/assets/") and
             re.fullmatch(r"assets/[a-z0-9/-]+\.(pdf|png|epub)", relative), "invalid resource URL")
     file = local_file(root, relative)
-    require(resource["language"] == page["language"], "resource language mismatch")
+    danish_ebook = resource["language"] == "da" and resource["content_type"] in (
+        "application/pdf", "application/epub+zip")
+    require(resource["language"] == page["language"] or danish_ebook, "resource language mismatch")
+    if danish_ebook:
+        require(any(urljoin(SITE + page["path"], a.get("href", "")) == resource["url"]
+                    and a.get("type") == resource["content_type"] and a.get("hreflang") == "da"
+                    for a in html.matching("a")), "missing Danish edition link")
     if resource["content_type"] == "image/png":
         with file.open("rb") as stream:
             require(stream.read(8) == b"\x89PNG\r\n\x1a\n", "invalid PNG signature")
@@ -642,6 +648,12 @@ def render_work_pages(catalog, alternates):
                               f'          <h3><a href="{primary}" lang="{page["language"]}" '
                               f'hreflang="{page["language"]}">{escape(title)}</a></h3>',
                               '          <div class="work-languages">'])
+                edition_languages = {resource["language"] for variant in variants.values()
+                                     for resource in pages[variant].get("resources", [])}
+                if kind == "book" and edition_languages == {"ru", "da"}:
+                    label = "Русское и датское издания" if ru else "Russian and Danish editions"
+                    lines.extend([f'            <span>{label}</span>', '          </div>', '        </div>'])
+                    continue
                 label = (("На русском" if page["language"] == "ru" else "На английском") if ru else
                          ("Russian" if page["language"] == "ru" else "English"))
                 if not ru and len(variants) == 1:

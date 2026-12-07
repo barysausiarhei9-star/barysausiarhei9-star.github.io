@@ -62,7 +62,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/resourceUrl" },
         "url": { "$ref": "#/$defs/resourceUrl" },
-        "language": { "enum": ["ru", "en"] },
+        "language": { "enum": ["ru", "en", "da"] },
         "content_type": { "enum": ["application/pdf", "image/png", "application/epub+zip"] },
         "title": { "type": "string", "minLength": 1 }
       },

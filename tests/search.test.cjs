@@ -30,7 +30,7 @@ test("The Albino Bull is searchable by title and each paragraph in both language
 });
 
 test("English titles and available bodies are searchable with language isolation", () => {
-  assert.equal(english.length, 50);
+  assert.equal(english.length, 51);
   assert.equal(search(english, "THE FORMULA OF GOD")[0].url, url("/en/articles/the-formula-of-god/"));
   assert.ok(search(english, '"information possessing a binary code"').some(p =>
     p.url === url("/en/articles/the-formula-of-god/")));
@@ -47,6 +47,15 @@ test("English titles and available bodies are searchable with language isolation
   assert.deepEqual(search(english, "unfindablequeryxyz"), []);
   assert.ok(search(pages, "cat").every(p => p.language === "ru"));
   assert.equal(snippet("", "", "No body text."), "No body text.");
+});
+
+test("The selected prose collection is searchable by either edition title in both interfaces", () => {
+  for (const [index, catalog] of [[pages, "/kniga/"], [english, "/en/book/"]]) {
+    const expected = url(catalog + "lunnoyu-dorozhkoy/");
+    for (const title of ["Лунною дорожкой", "Ad måneskinsstien"]) {
+      assert.deepEqual(search(index, title).map(page => page.url), [expected]);
+    }
+  }
 });
 
 test("Russian title, case, Cyrillic partial text, ё/е and title relevance", () => {

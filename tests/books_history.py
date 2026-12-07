@@ -5,16 +5,21 @@ from tools import generate_publication as generator
 
 BOOKS_PAIR = {"ru": "/kniga/", "en": "/en/book/"}
 BOOKS_PATHS = set(BOOKS_PAIR.values())
-BOOKS_URLS = {generator.SITE + path for path in BOOKS_PATHS}
+SELECTED_PROSE_PAIR = {language: path + "lunnoyu-dorozhkoy/" for language, path in BOOKS_PAIR.items()}
+SELECTED_PROSE_PATHS = set(SELECTED_PROSE_PAIR.values())
+BOOKS_URLS = {generator.SITE + path for path in BOOKS_PATHS | SELECTED_PROSE_PATHS}
 BOOKS_EDITED_PAGES = BOOKS_PATHS | {"/help/", "/en/help/"}
 
 
 def historical_catalog(catalog, previous):
-    """Restore only the book page records, alternate pair and menu labels."""
+    """Restore the book records, alternate groups and menu labels for historical comparisons."""
     catalog["alternate_groups"] = [group for group in catalog["alternate_groups"]
-                                   if group != BOOKS_PAIR]
+                                   if group not in (BOOKS_PAIR, SELECTED_PROSE_PAIR)]
     original_pages = {page["path"]: page for page in previous["pages"] if page["path"] in BOOKS_PATHS}
-    catalog["pages"] = [original_pages.get(page["path"], page) for page in catalog["pages"]]
+    catalog["pages"] = [original_pages.get(page["path"], page) for page in catalog["pages"]
+                        if page["path"] not in SELECTED_PROSE_PATHS]
+    catalog["works"]["items"] = [work for work in catalog["works"]["items"]
+                                 if work["path"] not in SELECTED_PROSE_PATHS]
     original_book = next(item for item in previous["navigation"]["items"] if item["id"] == "book")
     book = next(item for item in catalog["navigation"]["items"] if item["id"] == "book")
     book["labels"] = original_book["labels"]
@@ -39,7 +44,8 @@ def assert_historical_authored_pages(test, names, old):
 
 
 def without_books_records(data, key):
-    changed_urls = {generator.SITE + path for path in BOOKS_EDITED_PAGES} if key == "pages" else BOOKS_URLS
+    changed_urls = ({generator.SITE + path for path in BOOKS_EDITED_PAGES | SELECTED_PROSE_PATHS}
+                    if key == "pages" else BOOKS_URLS)
     data[key] = [entry for entry in data[key] if entry.get("url", entry.get("id")) not in changed_urls]
     return data
 

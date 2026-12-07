@@ -19,6 +19,7 @@ from jsonschema.exceptions import SchemaError, ValidationError
 from referencing.exceptions import Unresolvable
 
 from tools import generate_publication as generator
+from books_history import SELECTED_PROSE_PAIR, SELECTED_PROSE_PATHS
 
 
 BASELINE = "28b0ff50e92c7ca2a3f216c2dc38770c244a5d43"
@@ -284,6 +285,7 @@ class PublicationTests(unittest.TestCase):
                           "/articles/movement-of-neural-processes/", "/en/articles/movement-of-neural-processes/",
                           "/articles/sleep-and-neuroses/", "/en/articles/sleep-and-neuroses/",
                           "/articles/page-5/", "/en/articles/page-5/", "/poeziya/den-v-tishi/")}
+        added_indexes.update(generator.SITE + path for path in SELECTED_PROSE_PATHS)
         for name, data in outputs.items():
             if name in ("assets/search-index.json", "assets/search-index-en.json", *generator.WORK_OUTPUTS) or generator.is_article_listing("/" + name.removesuffix("index.html")):
                 continue  # New derived output has its own extraction and coverage tests.
@@ -321,14 +323,14 @@ class PublicationTests(unittest.TestCase):
                             child.remove(alternate)
                 self.assertEqual(xml_semantics(ET.tostring(current)), xml_semantics(ET.tostring(historical)))
         catalog, feed, groups = generator.prepare(self.root)
-        self.assertEqual(len(feed["entries"]), 179)
+        self.assertEqual(len(feed["entries"]), 181)
         self.assertEqual(sum(p["rss"] for p in catalog["pages"]), 147)
         novel = [p for p in catalog["pages"] if p["path"].startswith("/proza/pereborsh/")]
         self.assertEqual(len(novel), 29)
         self.assertEqual(sum(p["page_type"] == "content" and p["rss"] for p in novel), 28)
-        self.assertEqual(len(catalog["alternate_groups"]), 59)
-        self.assertEqual(len(groups), 118)
-        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 8)
+        self.assertEqual(len(catalog["alternate_groups"]), 60)
+        self.assertEqual(len(groups), 120)
+        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 12)
         self.assertEqual(sum(p["page_type"] == "placeholder" for p in catalog["pages"]), 0)
         for path in ("/proza/", "/kniga/", "/en/book/", "/en/prose/", "/en/poetry/"):
             page = next(p for p in catalog["pages"] if p["path"] == path)
@@ -356,10 +358,10 @@ class PublicationTests(unittest.TestCase):
         works = catalog["works"]
         self.assertEqual(catalog["format_version"], 1)
         self.assertEqual(works["version"], 1)
-        self.assertEqual(len(works["items"]), 74)
+        self.assertEqual(len(works["items"]), 75)
         self.assertEqual({kind: sum(w["type"] == kind for w in works["items"])
                           for kind in ("book", "novel", "poem", "article")},
-                         {"book": 1, "novel": 1, "poem": 25, "article": 47})
+                         {"book": 2, "novel": 1, "poem": 25, "article": 47})
         novel = next(w for w in works["items"] if w["type"] == "novel")
         self.assertEqual(novel["path"], "/proza/pereborsh/")
         self.assertEqual(novel["parts"], ["/proza/pereborsh/vstuplenie/"] +
@@ -370,7 +372,7 @@ class PublicationTests(unittest.TestCase):
                           "/en/articles/quiver-of-time-arrows/atlas/"])
         variants = {p for w in works["items"]
                     for p in groups.get(w["path"], {"own": w["path"]}).values()}
-        self.assertEqual(len(variants), 122)
+        self.assertEqual(len(variants), 124)
         self.assertEqual(groups["/kniga/"], {"ru": "/kniga/", "en": "/en/book/"})
         self.assertIn("/en/book/", variants)
         self.assertNotIn("/en/prose/", variants)
@@ -407,7 +409,8 @@ class PublicationTests(unittest.TestCase):
         self.assertNotIn("/proza/pereborsh/", groups)
         self.assertEqual([(work["path"], work["type"]) for work in catalog["works"]["items"]
                           if work["type"] in ("book", "novel")],
-                         [("/kniga/", "book"), ("/proza/pereborsh/", "novel")])
+                         [("/kniga/", "book"), ("/proza/pereborsh/", "novel"),
+                          (SELECTED_PROSE_PAIR["ru"], "book")])
         for language, path in paths.items():
             with self.subTest(language=language):
                 entry = metadata[generator.SITE + path]
@@ -418,12 +421,24 @@ class PublicationTests(unittest.TestCase):
                 source = (self.root / path.lstrip("/") / "index.html").read_text(encoding="utf-8")
                 body = generator.PageHTML(source.split("<main>", 1)[1].split("</main>", 1)[0])
                 self.assertEqual(len(body.matching("h1")), 1)
-                self.assertEqual(len(body.matching("h2")), 2)
+                self.assertEqual(len(body.matching("h2")), 3)
+                self.assertEqual(body.matching("article")[-1]["id"], "lunnoyu-dorozhkoy")
                 self.assertIn("Незавершённый роман на русском языке." if language == "ru" else
                               "Unfinished novel, available only in Russian.", source)
                 links = {a["href"] for a in body.matching("a")}
                 self.assertTrue({"/proza/pereborsh/", "/assets/books/pereborsh.pdf",
                                  "/assets/books/pereborsh.epub"} <= links)
+                self.assertIn(SELECTED_PROSE_PAIR[language], links)
+        self.assertEqual(groups[SELECTED_PROSE_PAIR["ru"]], SELECTED_PROSE_PAIR)
+        collection = metadata[generator.SITE + SELECTED_PROSE_PAIR["ru"]]
+        self.assertEqual([(r["language"], r["content_type"]) for r in collection["resources"]],
+                         [(lang, mime) for lang in ("ru", "da")
+                          for mime in ("application/pdf", "application/epub+zip")])
+        target = self.root / SELECTED_PROSE_PAIR["ru"].lstrip("/") / "index.html"
+        target.write_text(target.read_text(encoding="utf-8").replace('hreflang="da"', 'hreflang="ru"'),
+                          encoding="utf-8")
+        with self.assertRaisesRegex(generator.Invalid, "missing Danish edition link"):
+            generator.prepare(self.root)
 
     def test_twins_without_a_paradox_preserves_supplied_text_and_source(self):
         # Supplied paragraphs joined by blank lines; the epigraph uses LF.
@@ -811,10 +826,10 @@ class PublicationTests(unittest.TestCase):
                               if a.get("rel") == "canonical"], [generator.SITE + route])
             rows = [a["data-work-path"] for a in html.matching("div") if "data-work-path" in a]
             self.assertEqual(rows, expected_order)
-            self.assertEqual(len(set(rows)), 74)
+            self.assertEqual(len(set(rows)), 75)
             self.assertEqual(len(html.matching("h1")), 1)
             self.assertEqual(len(html.matching("h2")), 4)
-            self.assertEqual(len(html.matching("h3")), 74)
+            self.assertEqual(len(html.matching("h3")), 75)
             self.assertEqual(html.matching("script"), ANALYTICS_SCRIPT)
             self.assertEqual(html.matching("html"), [{"lang": language}])
             primary = [attrs for i, (tag, attrs) in enumerate(html.tags)
@@ -838,17 +853,20 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(len(translations), 48)
             self.assertTrue(all("lang" not in a for a in translations))
             self.assertTrue(all(a["class"] == "work-language-link" for a in translations))
-            for work_path, a in zip([p for p in expected_order if p in groups], translations):
+            for work_path, a in zip([p for p in expected_order if p in groups and p not in SELECTED_PROSE_PATHS],
+                                    translations, strict=True):
                 other = "en" if language == "ru" else "ru"
                 self.assertEqual((a["href"], a["hreflang"]), (groups[work_path][other], other))
             self.assertEqual(html.matching("body"), [{"class": "reading-page works-catalog"}])
             self.assertEqual(source.count('class="catalog-intro"'), 1)
             self.assertNotIn('class="footer-note"', source)
             if language == "en":
+                self.assertEqual(source.count("<span>Russian and Danish editions</span>"), 1)
                 self.assertEqual(source.count("<span>Russian only</span>"), 26)
                 self.assertEqual(source.count("<span>English</span>"), 48)
                 self.assertIn('“Russian only” marks untranslated originals.', source)
             else:
+                self.assertEqual(source.count("<span>Русское и датское издания</span>"), 1)
                 self.assertEqual(source.count("<span>На русском</span>"), 74)
                 self.assertIn("Русские оригиналы и доступные переводы", source)
 
@@ -1054,7 +1072,7 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(generator.run(self.root, write=True), 0)
             self.assertEqual({call.args[1] for call in renderer.call_args_list},
                              {p["path"] for p in catalog["pages"]})
-            self.assertEqual(replacer.call_count, 187)
+            self.assertEqual(replacer.call_count, 189)
         self.assertEqual(snapshot(self.root), before)
         outputs = generator.render(self.root)
         self.assertEqual(set(outputs), (set(generator.OUTPUTS + generator.WORK_OUTPUTS) |
@@ -1568,7 +1586,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(generator.render(self.root), generator.render(self.root))
         self.assertEqual(generator.run(self.root, write=True), 0)
         self.assertEqual(snapshot(self.root), first)
-        self.assertEqual(len(self.pdfs), 4)
+        self.assertEqual(len(self.pdfs), 6)
         for pdf in self.pdfs:
             self.assertEqual(first[pdf], before[pdf])
 

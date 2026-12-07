@@ -35,13 +35,15 @@ required. Adding these files locally does not publish them.
   entry. The Russian PDF's title and language come from `/kniga/` (including
   its Book structured data); poster titles come from existing image `alt`
   attributes. Media types match the source declarations/file signatures.
+  Danish is supported for ebook resources with explicit Danish link and Book
+  metadata. The containing HTML page still has a Russian or English language.
 
 The feed makes no translation relationships from language-switch links:
 some links lead to section fallbacks rather than translations. It includes
 no invented summaries, publication dates, licenses or AI training permissions.
 Missing rights fields do not grant permission.
 
-## Verified availability
+## Initial availability (M1)
 
 | Language | Content | Section index | Placeholder | HTML total |
 | --- | ---: | ---: | ---: | ---: |

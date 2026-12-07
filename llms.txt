@@ -16,6 +16,13 @@ Discussions of physics, time, cosmology, and philosophy present the author's ref
 - [Download Pereborsh as PDF](https://schrodingercat.org/assets/books/pereborsh.pdf): Russian-language novel.
 - [Download Pereborsh as EPUB](https://schrodingercat.org/assets/books/pereborsh.epub): Russian-language novel.
 
+## Лунною дорожкой / Ad måneskinsstien
+
+Elena Berezina’s selected prose collection contains 16 works in four thematic sections. The Russian original and the AI-generated, subsequently edited Danish translation are available in PDF and EPUB. The covers and illustrations are AI-generated.
+
+- [Русская страница](https://schrodingercat.org/kniga/lunnoyu-dorozhkoy/): Russian and Danish PDF and EPUB.
+- [English information page](https://schrodingercat.org/en/book/lunnoyu-dorozhkoy/): Russian and Danish PDF and EPUB.
+
 ## Other Russian sections and books
 
 - [Кошка Шрёдингера](https://schrodingercat.org/): Russian homepage.

@@ -239,6 +239,10 @@
     {
       "ru": "/kniga/",
       "en": "/en/book/"
+    },
+    {
+      "ru": "/kniga/lunnoyu-dorozhkoy/",
+      "en": "/en/book/lunnoyu-dorozhkoy/"
     }
   ],
   "pages": [
@@ -1819,6 +1823,52 @@
       "text_availability": "html_text",
       "rss": true,
       "listing_card": "        <div class=\"item\">\n          <a href=\"/en/articles/sleep-and-neuroses/\">\n            SLEEP AND NEUROSES. EITHER–OR.\n          </a>\n        </div>"
+    },
+    {
+      "path": "/kniga/lunnoyu-dorozhkoy/",
+      "title": "«Лунною дорожкой» — Кошка Шрёдингера",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": false,
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/lunnoyu-dorozhkoy-ru.pdf",
+          "url": "https://schrodingercat.org/assets/books/lunnoyu-dorozhkoy-ru.pdf",
+          "language": "ru",
+          "content_type": "application/pdf",
+          "title": "Лунною дорожкой"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/lunnoyu-dorozhkoy-ru.epub",
+          "url": "https://schrodingercat.org/assets/books/lunnoyu-dorozhkoy-ru.epub",
+          "language": "ru",
+          "content_type": "application/epub+zip",
+          "title": "Лунною дорожкой"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/ad-maaneskinsstien-da.pdf",
+          "url": "https://schrodingercat.org/assets/books/ad-maaneskinsstien-da.pdf",
+          "language": "da",
+          "content_type": "application/pdf",
+          "title": "Ad måneskinsstien"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/ad-maaneskinsstien-da.epub",
+          "url": "https://schrodingercat.org/assets/books/ad-maaneskinsstien-da.epub",
+          "language": "da",
+          "content_type": "application/epub+zip",
+          "title": "Ad måneskinsstien"
+        }
+      ]
+    },
+    {
+      "path": "/en/book/lunnoyu-dorozhkoy/",
+      "title": "Lunnoyu dorozhkoy — Schrödinger’s Cat",
+      "language": "en",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": false
     }
   ],
   "works": {
@@ -1861,6 +1911,10 @@
           "/proza/pereborsh/glava-26/",
           "/proza/pereborsh/glava-27/"
         ]
+      },
+      {
+        "path": "/kniga/lunnoyu-dorozhkoy/",
+        "type": "book"
       },
       {
         "path": "/poeziya/telenor/",
