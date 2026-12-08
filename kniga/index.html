@@ -76,11 +76,18 @@
       "inLanguage": "ru",
       "bookFormat": "https://schema.org/EBook",
       "url": "https://schrodingercat.org/kniga/#patchwork",
-      "encoding": {
-        "@type": "MediaObject",
-        "contentUrl": "https://schrodingercat.org/assets/books/koshka-shredingera.pdf",
-        "encodingFormat": "application/pdf"
-      },
+      "encoding": [
+        {
+          "@type": "MediaObject",
+          "contentUrl": "https://schrodingercat.org/assets/books/koshka-shredingera.pdf",
+          "encodingFormat": "application/pdf"
+        },
+        {
+          "@type": "MediaObject",
+          "contentUrl": "https://schrodingercat.org/assets/books/koshka-shredingera.epub",
+          "encodingFormat": "application/epub+zip"
+        }
+      ],
       "description": "Авторский сборник размышлений о физике, космологии, времени, антиматерии, информации и философии. Гипотезы отражают взгляды автора."
     }
   </script>
@@ -125,6 +132,7 @@
           <nav class="pagination" aria-label="Чтение и скачивание книги">
             <a class="button" href="/assets/books/koshka-shredingera.pdf" type="application/pdf" target="_blank" rel="noopener" aria-label="Читать PDF (новая вкладка)">Читать PDF</a>
             <a class="button" href="/assets/books/koshka-shredingera.pdf" type="application/pdf" download="koshka-shredingera.pdf">Скачать PDF</a>
+            <a class="button" href="/assets/books/koshka-shredingera.epub" hreflang="ru" type="application/epub+zip" download="koshka-shredingera.epub">Скачать EPUB</a>
           </nav>
         </div>
       </article>

@@ -308,6 +308,9 @@ class PublicationTests(unittest.TestCase):
                         entry["page_type"] = historical["page_type"]
                         if entry["id"] == generator.SITE + "/en/book/":
                             del entry["resources"]
+                        else:
+                            russian_epub = generator.SITE + "/assets/books/koshka-shredingera.epub"
+                            entry["resources"] = [r for r in entry["resources"] if r["url"] != russian_epub]
                 self.assertEqual(current, baseline)
             else:
                 current = ET.fromstring(data)
@@ -330,7 +333,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(sum(p["page_type"] == "content" and p["rss"] for p in novel), 28)
         self.assertEqual(len(catalog["alternate_groups"]), 60)
         self.assertEqual(len(groups), 120)
-        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 12)
+        self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 13)
         self.assertEqual(sum(p["page_type"] == "placeholder" for p in catalog["pages"]), 0)
         for path in ("/proza/", "/kniga/", "/en/book/", "/en/prose/", "/en/poetry/"):
             page = next(p for p in catalog["pages"] if p["path"] == path)
@@ -415,7 +418,8 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(language=language):
                 entry = metadata[generator.SITE + path]
                 self.assertEqual(entry["page_type"], "section_index")
-                files = ["koshka-shredingera.pdf"] if language == "ru" else ["patchwork-en.pdf", "patchwork-en.epub"]
+                files = (["koshka-shredingera.pdf", "koshka-shredingera.epub"] if language == "ru"
+                         else ["patchwork-en.pdf", "patchwork-en.epub"])
                 self.assertEqual([resource["url"] for resource in entry["resources"]],
                                  [generator.SITE + "/assets/books/" + file for file in files])
                 source = (self.root / path.lstrip("/") / "index.html").read_text(encoding="utf-8")
@@ -423,6 +427,13 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(len(body.matching("h1")), 1)
                 self.assertEqual(len(body.matching("h2")), 3)
                 self.assertEqual(body.matching("article")[-1]["id"], "lunnoyu-dorozhkoy")
+                russian_epub = [a for a in body.matching("a")
+                                if a.get("href") == "/assets/books/koshka-shredingera.epub"]
+                self.assertEqual(len(russian_epub), 1)
+                self.assertEqual(
+                    (russian_epub[0].get("hreflang"), russian_epub[0].get("type"), russian_epub[0].get("download")),
+                    ("ru", "application/epub+zip", "koshka-shredingera.epub"),
+                )
                 self.assertIn("Незавершённый роман на русском языке." if language == "ru" else
                               "Unfinished novel, available only in Russian.", source)
                 links = {a["href"] for a in body.matching("a")}

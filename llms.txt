@@ -28,8 +28,9 @@ Elena Berezina’s selected prose collection contains 16 works in four thematic 
 - [Кошка Шрёдингера](https://schrodingercat.org/): Russian homepage.
 - [Поэзия](https://schrodingercat.org/poeziya/): Poems in Russian; the listing spans three pages.
 - [Проза](https://schrodingercat.org/proza/): Prose section featuring «Переборщ».
-- [Книги](https://schrodingercat.org/kniga/): Russian Books catalog with the original Patchwork collection (PDF) and Pereborsh, an unfinished Russian-language novel (online, PDF and EPUB).
+- [Книги](https://schrodingercat.org/kniga/): Russian Books catalog with the original Patchwork collection (PDF and EPUB) and Pereborsh, an unfinished Russian-language novel (online, PDF and EPUB).
 - [Download the Russian-language collection as PDF](https://schrodingercat.org/assets/books/koshka-shredingera.pdf): «Кошка Шрёдингера о теории всего в стиле “пэчворк”».
+- [Download the Russian-language collection as EPUB](https://schrodingercat.org/assets/books/koshka-shredingera.epub): «Кошка Шрёдингера о теории всего в стиле “пэчворк”».
 - [О проекте](https://schrodingercat.org/about/): About text in Russian.
 
 ## English navigation and availability
@@ -37,7 +38,7 @@ Elena Berezina’s selected prose collection contains 16 works in four thematic 
 - [Schrödinger’s Cat](https://schrodingercat.org/en/): English homepage.
 - [Poetry](https://schrodingercat.org/en/poetry/): English availability page linking to Russian poems; English poetry translations are not available on this site.
 - [Prose](https://schrodingercat.org/en/prose/): English availability page linking to the Russian prose and «Переборщ»; no English novel translation is available.
-- [Books](https://schrodingercat.org/en/book/): English Books catalog with the Patchwork translation (PDF and EPUB), its Russian original (PDF), and Pereborsh (Russian only).
+- [Books](https://schrodingercat.org/en/book/): English Books catalog with the Patchwork translation and its Russian original (both PDF and EPUB), and Pereborsh (Russian only).
 - [About](https://schrodingercat.org/en/about/): About text in English.
 
 ## Site indexes

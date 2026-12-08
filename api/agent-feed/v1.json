@@ -35,6 +35,13 @@
           "language": "ru",
           "content_type": "application/pdf",
           "title": "Кошка Шрёдингера о теории всего в стиле «пэчворк»"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/koshka-shredingera.epub",
+          "url": "https://schrodingercat.org/assets/books/koshka-shredingera.epub",
+          "language": "ru",
+          "content_type": "application/epub+zip",
+          "title": "Кошка Шрёдингера о теории всего в стиле «пэчворк»"
         }
       ]
     },
