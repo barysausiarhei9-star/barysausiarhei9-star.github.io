@@ -243,10 +243,6 @@
     {
       "ru": "/kniga/lunnoyu-dorozhkoy/",
       "en": "/en/book/lunnoyu-dorozhkoy/"
-    },
-    {
-      "ru": "/kniga/frontiers-of-knowledge/",
-      "en": "/en/book/frontiers-of-knowledge/"
     }
   ],
   "pages": [
@@ -1880,54 +1876,6 @@
       "page_type": "content",
       "text_availability": "html_text",
       "rss": false
-    },
-    {
-      "path": "/kniga/frontiers-of-knowledge/",
-      "title": "«На границах познания» — Кошка Шрёдингера",
-      "language": "ru",
-      "page_type": "content",
-      "text_availability": "html_text",
-      "rss": false,
-      "resources": [
-        {
-          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.pdf",
-          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.pdf",
-          "language": "ru",
-          "content_type": "application/pdf",
-          "title": "На границах познания"
-        },
-        {
-          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.epub",
-          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.epub",
-          "language": "ru",
-          "content_type": "application/epub+zip",
-          "title": "На границах познания"
-        }
-      ]
-    },
-    {
-      "path": "/en/book/frontiers-of-knowledge/",
-      "title": "At the Frontiers of Knowledge — Schrödinger’s Cat",
-      "language": "en",
-      "page_type": "content",
-      "text_availability": "html_text",
-      "rss": false,
-      "resources": [
-        {
-          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.pdf",
-          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.pdf",
-          "language": "en",
-          "content_type": "application/pdf",
-          "title": "At the Frontiers of Knowledge"
-        },
-        {
-          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.epub",
-          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.epub",
-          "language": "en",
-          "content_type": "application/epub+zip",
-          "title": "At the Frontiers of Knowledge"
-        }
-      ]
     }
   ],
   "works": {
@@ -1973,10 +1921,6 @@
       },
       {
         "path": "/kniga/lunnoyu-dorozhkoy/",
-        "type": "book"
-      },
-      {
-        "path": "/kniga/frontiers-of-knowledge/",
         "type": "book"
       },
       {

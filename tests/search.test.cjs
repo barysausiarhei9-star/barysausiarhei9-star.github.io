@@ -30,7 +30,7 @@ test("The Albino Bull is searchable by title and each paragraph in both language
 });
 
 test("English titles and available bodies are searchable with language isolation", () => {
-  assert.equal(english.length, 52);
+  assert.equal(english.length, 51);
   assert.equal(search(english, "THE FORMULA OF GOD")[0].url, url("/en/articles/the-formula-of-god/"));
   assert.ok(search(english, '"information possessing a binary code"').some(p =>
     p.url === url("/en/articles/the-formula-of-god/")));
@@ -49,16 +49,15 @@ test("English titles and available bodies are searchable with language isolation
   assert.equal(snippet("", "", "No body text."), "No body text.");
 });
 
-test("Frontiers of Knowledge is searchable by title, abstract and contents in each language", () => {
-  for (const [index, catalog, title, abstract, chapter] of [
-    [pages, "/kniga/", "На границах познания", "математические образы и ирония", "Колчан для стрел времени"],
-    [english, "/en/book/", "At the Frontiers of Knowledge", "mathematical imagery and irony", "Quiver of Time Arrows"]
+test("Frontiers of Knowledge is absent while its standalone article and atlas remain searchable", () => {
+  for (const [index, article, title, abstract, chapter] of [
+    [pages, "/articles/kolchan-dlya-strel-vremeni/", "На границах познания", "математические образы и ирония", "Колчан для стрел времени"],
+    [english, "/en/articles/quiver-of-time-arrows/", "At the Frontiers of Knowledge", "mathematical imagery and irony", "Quiver of Time Arrows"]
   ]) {
-    const expected = url(catalog + "frontiers-of-knowledge/");
-    assert.equal(search(index, title)[0].url, expected);
-    for (const phrase of [abstract, chapter]) {
-      assert.ok(search(index, '"' + phrase + '"').some(page => page.url === expected));
-    }
+    assert.ok(index.every(page => !page.url.includes("frontiers-of-knowledge")));
+    for (const phrase of [title, abstract]) assert.deepEqual(search(index, '"' + phrase + '"'), []);
+    assert.deepEqual(search(index, '"' + chapter + '"').map(page => page.url),
+      [url(article), url(article + "atlas/")]);
   }
 });
 
@@ -142,9 +141,8 @@ test("image-only works have title search without fabricated text; no boilerplate
   for (const query of ["Основная навигация", "Назад к поэзии", "Черно-белый постер"]) {
     assert.deepEqual(search(pages, query), [], query);
   }
-  // The book's contents and Help are searchable. Chapter navigation remains excluded.
-  assert.deepEqual(search(pages, "Оглавление").map(p => p.url),
-    [url("/help/"), url("/kniga/frontiers-of-knowledge/")]);
+  // Help explains the contents links. Chapter navigation remains excluded.
+  assert.deepEqual(search(pages, "Оглавление").map(p => p.url), [url("/help/")]);
 });
 
 test("brief snippets centered on matches and literal escaping through textContent", () => {

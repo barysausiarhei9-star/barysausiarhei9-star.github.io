@@ -1,5 +1,5 @@
 /* Run with an installed Playwright (NODE_PATH supported). Local requests only.
-   Check every published route and compare representative pages against HEAD. */
+   Check every published route and compare representative pages with committed HTML. */
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs/promises");
@@ -14,6 +14,12 @@ const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "
   ".json": "application/json", ".png": "image/png" };
 
 async function main() {
+  // While the withdrawal is uncommitted, compare the four affected catalogs
+  // with their last three-book versions. All other comparisons still use HEAD.
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  const catalogs = new Set(["kniga/index.html", "en/book/index.html", "works/index.html", "en/works/index.html"]);
+  const baselineFor = name => head === "4cd4c139d1973490c60cb0c6bd43292e56f3144f" && catalogs.has(name)
+    ? "d60b398a7e7020c459979c94cf15fb9ab7d6d3b9" : "HEAD";
   const server = http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
@@ -22,7 +28,7 @@ async function main() {
       const target = path.resolve(root, name);
       assert.ok(target.startsWith(root + path.sep));
       const bytes = url.searchParams.has("baseline") && name.endsWith(".html")
-        ? execFileSync("git", ["show", `HEAD:${name}`], { cwd: root }) : await fs.readFile(target);
+        ? execFileSync("git", ["show", `${baselineFor(name)}:${name}`], { cwd: root }) : await fs.readFile(target);
       response.writeHead(200, { "Content-Type": mime[path.extname(name)] || "application/octet-stream" });
       response.end(bytes);
     } catch { response.writeHead(404); response.end(); }
