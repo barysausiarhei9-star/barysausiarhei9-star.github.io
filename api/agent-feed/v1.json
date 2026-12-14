@@ -1719,6 +1719,56 @@
       "text_availability": "html_text"
     },
     {
+      "id": "https://schrodingercat.org/kniga/frontiers-of-knowledge/",
+      "canonical_url": "https://schrodingercat.org/kniga/frontiers-of-knowledge/",
+      "language": "ru",
+      "content_type": "text/html",
+      "title": "«На границах познания» — Кошка Шрёдингера",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.pdf",
+          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.pdf",
+          "language": "ru",
+          "content_type": "application/pdf",
+          "title": "На границах познания"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.epub",
+          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-ru.epub",
+          "language": "ru",
+          "content_type": "application/epub+zip",
+          "title": "На границах познания"
+        }
+      ]
+    },
+    {
+      "id": "https://schrodingercat.org/en/book/frontiers-of-knowledge/",
+      "canonical_url": "https://schrodingercat.org/en/book/frontiers-of-knowledge/",
+      "language": "en",
+      "content_type": "text/html",
+      "title": "At the Frontiers of Knowledge — Schrödinger’s Cat",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.pdf",
+          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.pdf",
+          "language": "en",
+          "content_type": "application/pdf",
+          "title": "At the Frontiers of Knowledge"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.epub",
+          "url": "https://schrodingercat.org/assets/books/frontiers-of-knowledge-en.epub",
+          "language": "en",
+          "content_type": "application/epub+zip",
+          "title": "At the Frontiers of Knowledge"
+        }
+      ]
+    },
+    {
       "id": "https://schrodingercat.org/articles/page-5/",
       "canonical_url": "https://schrodingercat.org/articles/page-5/",
       "language": "ru",
