@@ -13,7 +13,21 @@ const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=u
 async function main() {
   const catalog = JSON.parse(await fs.readFile(path.join(root, "publication/catalog.json"), "utf8"));
   const pages = new Map(catalog.pages.map(page => [page.path, page]));
-  assert.equal(pages.size, 94);
+  assert.ok(pages.size > 0, "empty publication catalog");
+  assert.equal(pages.size, catalog.pages.length, "duplicate catalog route");
+  // The generator adds missing bilingual listings in memory, ten article pairs per page.
+  const paired = new Set(catalog.alternate_groups.map(group => group.ru));
+  const pairs = catalog.works.items.filter(work => work.type === "article" &&
+    work.path.startsWith("/articles/") && paired.has(work.path));
+  for (let n = 1; n <= Math.ceil(pairs.length / 10); ++n) {
+    for (const language of ["ru", "en"]) {
+      const route = (language === "en" ? "/en" : "") + "/articles/" + (n === 1 ? "" : `page-${n}/`);
+      if (!pages.has(route)) pages.set(route, { path: route, language });
+    }
+  }
+  const feed = JSON.parse(await fs.readFile(path.join(root, "api/agent-feed/v1.json"), "utf8"));
+  assert.deepEqual(feed.entries.map(entry => entry.canonical_url).sort(),
+    [...pages.keys()].map(route => catalog.site_url + route).sort(), "published routes differ from catalog");
   assert.equal(catalog.navigation.items.length, 9);
   const server = http.createServer(async (request, response) => {
     try {
@@ -50,6 +64,8 @@ async function main() {
       // Independent expected active destination for every current registered route.
       const destination = route === "/articles/about/" ? "/about/" :
         expected.some(item => item.href === route) ? route :
+        route.startsWith("/kniga/") ? "/kniga/" :
+        route.startsWith("/en/book/") ? "/en/book/" :
         route.startsWith("/proza/") ? "/proza/" :
         route.startsWith("/poeziya/") ? "/poeziya/" :
         route.startsWith("/en/articles/") ? "/en/articles/" :
@@ -65,6 +81,7 @@ async function main() {
       await checkMenu(route);
       ++report.registeredPages;
     }
+    assert.equal(report.registeredPages, feed.entries.length);
     const representatives = ["/help/", "/en/help/", "/", "/en/", "/works/", "/en/works/",
       "/proza/pereborsh/glava-01/", "/en/articles/the-formula-of-god/", "/search/", "/en/search/"];
     const layout = async () => {

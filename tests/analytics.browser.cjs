@@ -1,5 +1,5 @@
 /* Run with an installed Playwright (NODE_PATH supported). Local requests only.
-   Compare against HEAD to verify the analytics change has no visible effect. */
+   Check every published route and compare representative pages against HEAD. */
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs/promises");
@@ -41,33 +41,49 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    let requests = 0;
-    page.on("request", request => { if (request.url() === beacon) ++requests; });
+    const requests = [];
+    page.on("request", request => { if (request.url() === beacon) requests.push(request); });
+    const feed = JSON.parse(await fs.readFile(path.join(root, "api/agent-feed/v1.json"), "utf8"));
+    const published = new Set(feed.entries.map(entry => new URL(entry.canonical_url).pathname));
+    assert.equal(published.size, feed.entries.length, "duplicate published route");
     const routes = ["/", "/en/", "/articles/", "/en/articles/the-formula-of-god/",
       "/works/", "/en/works/", "/kniga/", "/en/book/", "/proza/pereborsh/glava-01/",
       "/poeziya/white-thread/", "/help/", "/en/help/", "/search/", "/en/search/"];
+    // Both committed HTML and the working tree must load the approved module exactly once.
+    const checkBeacon = async (route, before) => {
+      const scripts = page.locator('script[src*="cloudflareinsights.com"], script[data-cf-beacon]');
+      assert.equal(await scripts.count(), 1, `beacon count: ${route}`);
+      assert.ok(await scripts.evaluate(script => document.body.contains(script)), route);
+      assert.equal(await scripts.getAttribute("src"), beacon, route);
+      assert.equal(await scripts.getAttribute("type"), "module", route);
+      assert.deepEqual(JSON.parse(await scripts.getAttribute("data-cf-beacon")), { token }, route);
+      assert.equal(requests.length - before, 1, `beacon requests: ${route}`);
+      assert.equal((await requests[before].response())?.status(), 200, `beacon response: ${route}`);
+    };
+    for (const route of routes) assert.ok(published.has(route), `unregistered route: ${route}`);
+    for (const route of published) {
+      if (routes.includes(route)) continue;
+      const before = requests.length;
+      assert.equal((await page.goto(base + route)).status(), 200, route);
+      await checkBeacon(route, before);
+    }
     let comparisons = 0;
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       for (const route of routes) {
         const screenshots = [];
         for (const baseline of [true, false]) {
-          const before = requests;
-          assert.equal((await page.goto(base + route + (baseline ? "?baseline=1" : ""))).status(), 200);
+          const before = requests.length;
+          const target = route + (baseline ? "?baseline=1" : "");
+          assert.equal((await page.goto(base + target)).status(), 200, target);
           await page.evaluate(() => document.fonts.ready);
+          // Rasterize scaled covers before explicit decoding can race their first paint.
+          await page.screenshot({ fullPage: true, animations: "disabled" });
           await page.evaluate(() => Promise.all([...document.images].map(image => {
             image.loading = "eager";
-            return image.decode().catch(() => {});
+            return image.decode();
           })));
-          const scripts = page.locator(`script[src="${beacon}"]`);
-          assert.equal(await scripts.count(), baseline ? 0 : 1);
-          assert.equal(requests - before, baseline ? 0 : 1);
-          if (!baseline) {
-            assert.equal(await scripts.getAttribute("type"), "module");
-            assert.deepEqual(JSON.parse(await scripts.getAttribute("data-cf-beacon")), { token });
-          }
-          // Warm the full-page raster before comparing decoded, scaled images.
-          await page.screenshot({ fullPage: true, animations: "disabled" });
+          await checkBeacon(target, before);
           screenshots.push(await page.screenshot({ fullPage: true, animations: "disabled",
             style: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }" }));
         }
@@ -81,7 +97,7 @@ async function main() {
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(await context.cookies(), []);
-    console.log(`PASS: ${comparisons} Chromium comparisons at 375/1280px; identical screenshots, one beacon request/page, no page errors or cookies (external beacon stubbed).`);
+    console.log(`PASS: ${published.size} routes; ${comparisons} Chromium comparisons at 375/1280px; identical screenshots, one beacon request/page, no page errors or cookies (external beacon stubbed).`);
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
