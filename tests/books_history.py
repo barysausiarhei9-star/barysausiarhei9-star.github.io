@@ -1,7 +1,8 @@
 """Account for the Books catalog release in older publication comparisons."""
 
 from tools import generate_publication as generator
-from search_visibility_history import restore_pre_refresh_html, restore_pre_refresh_title
+from search_visibility_history import (restore_before_author_copy, restore_historical_about_search,
+                                       restore_pre_refresh_html, restore_pre_refresh_title)
 
 
 BOOKS_PAIR = {"ru": "/kniga/", "en": "/en/book/"}
@@ -43,7 +44,7 @@ def assert_historical_authored_pages(test, names, old):
         if "/" + name.removesuffix("index.html") in BOOKS_EDITED_PAGES:
             continue
         current = (generator.ROOT / name).read_bytes().replace(b"\r\n", b"\n")
-        test.assertEqual(historical_menu(restore_pre_refresh_html(name, current)), old(name).replace(b"\r\n", b"\n"), name)
+        test.assertEqual(historical_menu(restore_pre_refresh_html(name, restore_before_author_copy(name, current))), old(name).replace(b"\r\n", b"\n"), name)
 
 
 def without_books_records(data, key):
@@ -52,6 +53,7 @@ def without_books_records(data, key):
     data[key] = [entry for entry in data[key] if entry.get("url", entry.get("id")) not in changed_urls]
     for entry in data[key]:
         restore_pre_refresh_title(entry, "url" if key == "pages" else "id")
+        restore_historical_about_search(entry)
     return data
 
 

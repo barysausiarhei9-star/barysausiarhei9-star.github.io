@@ -43,3 +43,43 @@ def restore_pre_refresh_html(filename, current):
             ["git", "show", PRE_REFRESH + ":" + filename], cwd=generator.ROOT
         ).replace(b"\r\n", b"\n")
     return current
+
+
+AUTHOR_COPY_CHANGES = {
+    "index.html": ("<p class=\"book-author\">Елена Березина</p>",
+                   "<p class=\"book-author\">Литературный сайт Елены Леонидовны Березиной</p>"),
+    "en/index.html": ("<p class=\"book-author\">Elena Berezina</p>",
+                      "<p class=\"book-author\">The literary website of Elena Berezina</p>"),
+    "about/index.html": ('<div class="signature">Кошка Шрёдингера</div>',
+                         '<div class="signature">Кошка Шрёдингера</div>\n        <p>Литературный сайт Елены Леонидовны Березиной.</p>'),
+    "en/about/index.html": ('<div class="signature">Schrödinger’s Cat</div>',
+                            '<div class="signature">Schrödinger’s Cat</div>\n        <p>The literary website of Elena Berezina.</p>'),
+}
+
+
+def restore_before_author_copy(filename, source):
+    """Undo exactly the approved footer and four attribution edits."""
+    import re
+    language = "en" if filename.startswith("en/") else "ru"
+    preexisting = filename in REFRESHED_HTML_SHA256
+    footer = re.search(generator.SITE_FOOTER_PATTERN, source)
+    if footer and not preexisting:
+        notice = f'<div>{generator.AUTHOR_NOTICE[language]}</div>'.encode("utf-8")
+        old_footer = re.sub(rb'(?m)^ +'+re.escape(notice)+rb'\r?\n', b'', footer.group(), count=1)
+        if old_footer == footer.group():
+            old_footer = old_footer.replace(notice+b"</div>", b"</div>", 1)
+        candidate = source[:footer.start()] + old_footer + source[footer.end():]
+        if generator.with_author_notice(candidate, language) == source:
+            source = candidate
+    if filename in AUTHOR_COPY_CHANGES:
+        old, new = AUTHOR_COPY_CHANGES[filename]
+        source = source.replace(new.encode("utf-8"), old.encode("utf-8"), 1)
+    return source
+
+
+def restore_historical_about_search(record):
+    endings = {generator.SITE + "/about/": " Литературный сайт Елены Леонидовны Березиной.",
+               generator.SITE + "/en/about/": " The literary website of Elena Berezina."}
+    suffix = endings.get(record.get("url"))
+    if suffix and "text" in record:
+        record["text"] = record["text"].removesuffix(suffix)

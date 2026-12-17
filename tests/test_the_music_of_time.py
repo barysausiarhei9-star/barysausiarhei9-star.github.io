@@ -96,7 +96,7 @@ class MusicOfTimeTests(unittest.TestCase):
                 source = (g.ROOT / name).read_bytes()
                 counts.append(source.count(b'<div class="item">'))
                 if number < 5:
-                    self.assertEqual(books_history.historical_menu(source), old(name), name)
+                    self.assertEqual(books_history.historical_menu(books_history.restore_before_author_copy(name, source)), old(name), name)
             self.assertEqual(counts, [10, 10, 10, 10, 7])
         for key, field in (("pages", "path"), ("alternate_groups", "ru")):
             current[key] = [p for p in current[key] if not is_new(p[field])]

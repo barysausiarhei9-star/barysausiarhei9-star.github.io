@@ -178,7 +178,8 @@ class ArticlePaginationTests(unittest.TestCase):
                 value = value.replace('<a href="/kniga/">Книга</a>'.encode(), '<a href="/kniga/">Книги</a>'.encode())
                 value = value.replace(b'<a href="/en/book/">Book</a>', b'<a href="/en/book/">Books</a>')
                 return re.sub(rb"\s+", b" ", value)
-            self.assertEqual(shell(data), shell(baseline), name)
+            self.assertEqual(shell(data), shell(g.with_author_notice(
+                baseline, "en" if name.startswith("en/") else "ru")), name)
         pairs = g.article_pairs(g.load_json(g.ROOT / 'publication/catalog.json'))
         self.assertEqual(len(pairs), 47)
         for lang in ('ru', 'en'):

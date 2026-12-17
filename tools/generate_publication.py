@@ -539,6 +539,38 @@ def with_analytics(source):
     return source.replace(b"</body>", BEACON.replace(b"\n", newline) + b"</body>")
 
 
+AUTHOR_NOTICE = {
+    "ru": "© Елена Березина. Авторские тексты.",
+    "en": "© Elena Berezina. Original literary texts.",
+}
+SITE_FOOTER_PATTERN = rb'<footer class="site-footer">[\s\S]*?</footer>'
+
+
+def with_author_notice(source, language):
+    """Update only the standard static footer, preserving all other page bytes."""
+    footers = list(re.finditer(SITE_FOOTER_PATTERN, source))
+    if not footers:  # HTML without a site footer (e.g. validation fixtures).
+        return source
+    require(len(footers) == 1, "expected one site footer")
+    footer = footers[0].group()
+    notice = f'<div>{AUTHOR_NOTICE[language]}</div>'.encode("utf-8")
+    if notice in footer:
+        require(footer.count(notice) == 1, "duplicate author notice")
+        return source
+    require(not any(text.encode("utf-8") in footer for text in AUTHOR_NOTICE.values()),
+            "unexpected author notice in site footer")
+    pos = footer.rfind(b"</div>")
+    require(b'<div class="wrap">' in footer and pos >= 0, "missing site footer wrapper")
+    before = footer[:pos]
+    indent = re.search(rb'(\r?\n)( +)$', before)
+    if indent:
+        newline, spaces = indent.groups()
+        before = before[:indent.start()] + newline + spaces + b"  " + notice + newline + spaces
+    else:
+        before += notice
+    return source[:footers[0].start()] + before + footer[pos:] + source[footers[0].end():]
+
+
 def registered_work_routes(catalog):
     """Only the explicitly registered RU/EN pair enables generated HTML."""
     pages = {p["path"]: p for p in catalog["pages"]}
@@ -670,7 +702,7 @@ def render_work_pages(catalog, alternates):
             lines.append('      </section>')
         lines.extend(['      </div>', '    </div>', '  </main>', '  <footer class="site-footer">',
                       f'    <div class="wrap">{brand}</div>', '  </footer>', '</body>', '</html>', ''])
-        output[route.lstrip("/") + "index.html"] = with_analytics("\n".join(lines).encode("utf-8"))
+        output[route.lstrip("/") + "index.html"] = with_analytics(with_author_notice("\n".join(lines).encode("utf-8"), language))
     return output
 
 
@@ -801,7 +833,7 @@ def render_article_pages(root, catalog):
             elif n > 1:
                 data = data.replace(b'aria-current="page">' + ("Статьи" if language == "ru" else "Articles").encode(),
                                     b'aria-current="location">' + ("Статьи" if language == "ru" else "Articles").encode())
-            output[route.lstrip("/") + "index.html"] = with_analytics(data)
+            output[route.lstrip("/") + "index.html"] = with_analytics(with_author_notice(data, language))
     return output
 
 
@@ -966,7 +998,7 @@ def authored_navigation_plan(root, catalog):
             expected = source
             if "navigation" in catalog:
                 expected = replace_navigation_region(source, render_navigation(catalog, page["path"]))
-            expected = with_analytics(expected)
+            expected = with_analytics(with_author_notice(expected, page["language"]))
         except (Invalid, UnicodeError) as error:
             raise Invalid(name + ": " + str(error)) from error
         plan[name] = (source, expected)

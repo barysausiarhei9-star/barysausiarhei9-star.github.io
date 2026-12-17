@@ -20,7 +20,7 @@ from referencing.exceptions import Unresolvable
 
 from tools import generate_publication as generator
 from books_history import SELECTED_PROSE_PAIR, SELECTED_PROSE_PATHS
-from search_visibility_history import restore_pre_refresh_title
+from search_visibility_history import restore_before_author_copy, restore_pre_refresh_title
 
 
 BASELINE = "28b0ff50e92c7ca2a3f216c2dc38770c244a5d43"
@@ -403,7 +403,7 @@ class PublicationTests(unittest.TestCase):
         ):
             original = subprocess.check_output(["git", "show", before_poem + ":" + path], cwd=ROOT).decode("utf-8")
             original = original.replace('<a href="/kniga/">Книга</a>', '<a href="/kniga/">Книги</a>')
-            self.assertEqual((self.root / path).read_text(encoding="utf-8"),
+            self.assertEqual(restore_before_author_copy(path, (self.root / path).read_bytes()).decode("utf-8"),
                              original.replace(anchor, addition + anchor, 1), path)
         for name, data in generator.render(self.root).items():
             self.assertEqual(data, (self.root / name).read_bytes(), name)

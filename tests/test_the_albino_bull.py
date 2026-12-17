@@ -75,7 +75,8 @@ class AlbinoBullTests(unittest.TestCase):
                 g.load_json(g.ROOT / "publication/catalog.json"))).items():
             self.assertEqual((g.ROOT / name).read_bytes(), expected, name)
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(catalog)).items():
-            self.assertEqual(expected, old(name), name)
+            self.assertEqual(expected, g.with_author_notice(
+                old(name), "en" if name.startswith("en/") else "ru"), name)
 
 
 if __name__ == "__main__":

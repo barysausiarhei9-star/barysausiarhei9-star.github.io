@@ -178,7 +178,8 @@ class InAnotherDimensionTests(unittest.TestCase):
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(current_catalog)).items():
             self.assertEqual((g.ROOT / name).read_bytes(), expected, name)
         for name, expected in g.render_article_pages(g.ROOT, g.article_catalog(catalog)).items():
-            self.assertEqual(expected, old(name), name)
+            self.assertEqual(expected, g.with_author_notice(
+                old(name), "en" if name.startswith("en/") else "ru"), name)
         for language in ("ru", "en"):
             counts = [(g.ROOT / (g.article_route(language, number).lstrip("/") + "index.html"))
                       .read_text(encoding="utf8").count('<div class="item">')
