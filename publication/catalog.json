@@ -248,7 +248,7 @@
   "pages": [
     {
       "path": "/",
-      "title": "Кошка Шрёдингера",
+      "title": "Кошка Шрёдингера | Елена Березина",
       "language": "ru",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -264,7 +264,7 @@
     },
     {
       "path": "/kniga/",
-      "title": "Книги — Кошка Шрёдингера",
+      "title": "Книги Елены Березиной | Кошка Шрёдингера",
       "language": "ru",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -544,7 +544,7 @@
     },
     {
       "path": "/poeziya/",
-      "title": "Поэзия — Кошка Шредингера",
+      "title": "Стихи Елены Березиной | Кошка Шрёдингера",
       "language": "ru",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -560,7 +560,7 @@
     },
     {
       "path": "/en/",
-      "title": "Schrödinger’s Cat",
+      "title": "Schrödinger’s Cat | Elena Berezina",
       "language": "en",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -576,7 +576,7 @@
     },
     {
       "path": "/en/book/",
-      "title": "Books — Schrödinger’s Cat",
+      "title": "Books by Elena Berezina | Schrödinger’s Cat",
       "language": "en",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -608,7 +608,7 @@
     },
     {
       "path": "/en/poetry/",
-      "title": "Poetry — Schrödinger’s Cat",
+      "title": "Poetry by Elena Berezina | Schrödinger’s Cat",
       "language": "en",
       "page_type": "section_index",
       "text_availability": "html_text",
@@ -1833,7 +1833,7 @@
     },
     {
       "path": "/kniga/lunnoyu-dorozhkoy/",
-      "title": "«Лунною дорожкой» — Кошка Шрёдингера",
+      "title": "«Лунною дорожкой» — Елена Березина",
       "language": "ru",
       "page_type": "content",
       "text_availability": "html_text",
@@ -1871,7 +1871,7 @@
     },
     {
       "path": "/en/book/lunnoyu-dorozhkoy/",
-      "title": "Lunnoyu dorozhkoy — Schrödinger’s Cat",
+      "title": "Lunnoyu dorozhkoy — Elena Berezina",
       "language": "en",
       "page_type": "content",
       "text_availability": "html_text",

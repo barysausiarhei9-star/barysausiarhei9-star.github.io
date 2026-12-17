@@ -20,6 +20,7 @@ from referencing.exceptions import Unresolvable
 
 from tools import generate_publication as generator
 from books_history import SELECTED_PROSE_PAIR, SELECTED_PROSE_PATHS
+from search_visibility_history import restore_pre_refresh_title
 
 
 BASELINE = "28b0ff50e92c7ca2a3f216c2dc38770c244a5d43"
@@ -302,6 +303,7 @@ class PublicationTests(unittest.TestCase):
                 original_books = {e["id"]: e for e in baseline["entries"]
                                   if e["id"] in {generator.SITE + "/kniga/", generator.SITE + "/en/book/"}}
                 for entry in current["entries"]:
+                    restore_pre_refresh_title(entry, "id")
                     if entry["id"] in {generator.SITE + p for p in sections}:
                         entry.update(page_type="placeholder", text_availability="heading_only")
                     if entry["id"] in original_books:

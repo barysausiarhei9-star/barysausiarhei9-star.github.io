@@ -1,6 +1,7 @@
 """Account for the Books catalog release in older publication comparisons."""
 
 from tools import generate_publication as generator
+from search_visibility_history import restore_pre_refresh_html, restore_pre_refresh_title
 
 
 BOOKS_PAIR = {"ru": "/kniga/", "en": "/en/book/"}
@@ -18,6 +19,8 @@ def historical_catalog(catalog, previous):
     original_pages = {page["path"]: page for page in previous["pages"] if page["path"] in BOOKS_PATHS}
     catalog["pages"] = [original_pages.get(page["path"], page) for page in catalog["pages"]
                         if page["path"] not in SELECTED_PROSE_PATHS]
+    for page in catalog["pages"]:
+        restore_pre_refresh_title(page)
     catalog["works"]["items"] = [work for work in catalog["works"]["items"]
                                  if work["path"] not in SELECTED_PROSE_PATHS]
     original_book = next(item for item in previous["navigation"]["items"] if item["id"] == "book")
@@ -40,13 +43,15 @@ def assert_historical_authored_pages(test, names, old):
         if "/" + name.removesuffix("index.html") in BOOKS_EDITED_PAGES:
             continue
         current = (generator.ROOT / name).read_bytes().replace(b"\r\n", b"\n")
-        test.assertEqual(historical_menu(current), old(name).replace(b"\r\n", b"\n"), name)
+        test.assertEqual(historical_menu(restore_pre_refresh_html(name, current)), old(name).replace(b"\r\n", b"\n"), name)
 
 
 def without_books_records(data, key):
     changed_urls = ({generator.SITE + path for path in BOOKS_EDITED_PAGES | SELECTED_PROSE_PATHS}
                     if key == "pages" else BOOKS_URLS)
     data[key] = [entry for entry in data[key] if entry.get("url", entry.get("id")) not in changed_urls]
+    for entry in data[key]:
+        restore_pre_refresh_title(entry, "url" if key == "pages" else "id")
     return data
 
 
