@@ -1,5 +1,8 @@
 """Account for the Books catalog release in older publication comparisons."""
 
+from hashlib import sha256
+import subprocess
+
 from tools import generate_publication as generator
 from search_visibility_history import (restore_before_author_copy, restore_historical_about_search,
                                        restore_pre_refresh_html, restore_pre_refresh_title)
@@ -12,6 +15,20 @@ SELECTED_PROSE_PATHS = set(SELECTED_PROSE_PAIR.values())
 BOOKS_URLS = {generator.SITE + path for path in BOOKS_PATHS | SELECTED_PROSE_PATHS}
 BOOKS_EDITED_PAGES = BOOKS_PATHS | {"/help/", "/en/help/"}
 
+NOVEL_SUPPLEMENT = "/proza/pereborsh/lyudi-i-pingviny/"
+PRE_SUPPLEMENT = "63de543831d80f9c5450916b1be1db2be3f9019a"
+SUPPLEMENT_HTML_SHA256 = {'index.html': '57d61f0fe046fb87a713a6f1fc7dc86e897c02236a4b85acc241c8f099ec2b60', 'proza/pereborsh/index.html': '786dcce80112f7914d5457f541c950c98f38cdd61cb8280e5c1da2994a0b9985', 'proza/pereborsh/glava-17/index.html': '08172b51f2b549024d2bd7b1ba9097c74dd74433418d9ea9f52a071704b38744', 'proza/pereborsh/glava-18/index.html': '27ab428478e6949f0d4b968bc2490e8f8b539efa1a207d38d937a55375b0a8df'}
+
+
+def restore_pre_supplement_html(name, current):
+    # Reverse only the four exact reviewed pages, leaving unrelated edits detectable.
+    if sha256(current).hexdigest() == SUPPLEMENT_HTML_SHA256.get(name):
+        return subprocess.check_output(
+            ["git", "show", PRE_SUPPLEMENT + ":" + name], cwd=generator.ROOT
+        ).replace(b"\r\n", b"\n")
+    return current
+
+
 
 def historical_catalog(catalog, previous):
     """Restore the book records, alternate groups and menu labels for historical comparisons."""
@@ -19,11 +36,14 @@ def historical_catalog(catalog, previous):
                                    if group not in (BOOKS_PAIR, SELECTED_PROSE_PAIR)]
     original_pages = {page["path"]: page for page in previous["pages"] if page["path"] in BOOKS_PATHS}
     catalog["pages"] = [original_pages.get(page["path"], page) for page in catalog["pages"]
-                        if page["path"] not in SELECTED_PROSE_PATHS]
+                        if page["path"] not in SELECTED_PROSE_PATHS | {NOVEL_SUPPLEMENT}]
     for page in catalog["pages"]:
         restore_pre_refresh_title(page)
     catalog["works"]["items"] = [work for work in catalog["works"]["items"]
                                  if work["path"] not in SELECTED_PROSE_PATHS]
+    for work in catalog["works"]["items"]:
+        if work["path"] == "/proza/pereborsh/":
+            work["parts"] = [part for part in work["parts"] if part != NOVEL_SUPPLEMENT]
     original_book = next(item for item in previous["navigation"]["items"] if item["id"] == "book")
     book = next(item for item in catalog["navigation"]["items"] if item["id"] == "book")
     book["labels"] = original_book["labels"]
@@ -44,12 +64,14 @@ def assert_historical_authored_pages(test, names, old):
         if "/" + name.removesuffix("index.html") in BOOKS_EDITED_PAGES:
             continue
         current = (generator.ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+        current = restore_pre_supplement_html(name, current)
         test.assertEqual(historical_menu(restore_pre_refresh_html(name, restore_before_author_copy(name, current))), old(name).replace(b"\r\n", b"\n"), name)
 
 
 def without_books_records(data, key):
     changed_urls = ({generator.SITE + path for path in BOOKS_EDITED_PAGES | SELECTED_PROSE_PATHS}
                     if key == "pages" else BOOKS_URLS)
+    changed_urls = changed_urls | {generator.SITE + NOVEL_SUPPLEMENT}
     data[key] = [entry for entry in data[key] if entry.get("url", entry.get("id")) not in changed_urls]
     for entry in data[key]:
         restore_pre_refresh_title(entry, "url" if key == "pages" else "id")
@@ -60,6 +82,6 @@ def without_books_records(data, key):
 def without_books_xml(tree, name):
     parent = tree.find("channel") if name == "feed.xml" else tree
     for node in list(parent):
-        if (node.findtext("link") or node.findtext("{*}loc")) in BOOKS_URLS:
+        if (node.findtext("link") or node.findtext("{*}loc")) in BOOKS_URLS | {generator.SITE + NOVEL_SUPPLEMENT}:
             parent.remove(node)
     return tree

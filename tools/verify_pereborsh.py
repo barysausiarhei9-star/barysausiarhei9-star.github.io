@@ -23,6 +23,11 @@ PUBLICATION_CORRECTIONS = {
     624: "да ╝ спеснi яны",
 }
 BASE = "/proza/pereborsh/"
+SUPPLEMENT = BASE + "lyudi-i-pingviny/"
+SUPPLEMENT_AFTER = BASE + "glava-17/"
+SUPPLEMENT_BEFORE = BASE + "glava-18/"
+# Text furnished by the Operator, 2026-12-19. Separate from the historical FB2 proof.
+SUPPLEMENT_TEXT_SHA256 = "013720407c3d85535a2d3bb85ff0e709c8df042e2bf0eceb9734f6e9e76c2f61"
 # Reviewed boundaries: FB2 section/p offsets, zero-based; end is exclusive.
 STARTS = (29, 69, 89, 95, 110, 123, 133, 146, 158, 184, 220, 252, 302,
           328, 339, 343, 348, 357, 367, 392, 419, 455, 472, 481, 532, 570, 584)
@@ -63,9 +68,9 @@ class ReadingHTML(HTMLParser):
             self.links.append(attrs)
         if tag == "h1":
             self.h1.append(attrs)
-        if "data-fb2-p" in attrs:
+        if "data-fb2-p" in attrs or "data-author-block" in attrs:
             require(self.in_article and self.block is None, "misplaced literary block")
-            self.block = {"index": int(attrs["data-fb2-p"]), "tag": tag,
+            self.block = {"index": int(attrs.get("data-fb2-p", attrs.get("data-author-block"))), "tag": tag,
                           "attrs": attrs, "text": "", "inline": []}
         elif self.block is not None:
             self.block["inline"].append(("start", tag))
@@ -108,6 +113,27 @@ def publication_paragraphs(paragraphs):
 
 class SourceUnavailable(ValueError):
     pass
+
+
+def verify_supplement(root=ROOT):
+    page = ReadingHTML((root / SUPPLEMENT.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+    require(len(page.h1) == 1, "supplement: expected one heading")
+    require([p["index"] for p in page.blocks] == list(range(24)),
+            "supplement: incomplete or reordered blocks")
+    require([p["tag"] for p in page.blocks] == ["h1"] + ["p"] * 23 and
+            all("data-author-block" in p["attrs"] and not p["inline"] for p in page.blocks),
+            "supplement: author block structure differs")
+    require(digest([p["text"] for p in page.blocks]) == SUPPLEMENT_TEXT_SHA256,
+            "supplement: supplied text differs")
+    for path, rel, destination in ((SUPPLEMENT_AFTER, "next", SUPPLEMENT),
+                                    (SUPPLEMENT, "prev", SUPPLEMENT_AFTER),
+                                    (SUPPLEMENT, "next", SUPPLEMENT_BEFORE),
+                                    (SUPPLEMENT_BEFORE, "prev", SUPPLEMENT)):
+        current = page if path == SUPPLEMENT else ReadingHTML(
+            (root / path.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+        require([a["href"] for a in current.links if a.get("rel") == rel] == [destination] * 2,
+                path + ": broken supplemental navigation " + rel)
+    return page
 
 
 def verify(root=ROOT):
@@ -165,6 +191,8 @@ def verify(root=ROOT):
         for rel, neighbor in (("prev", n - 1), ("next", n + 1)):
             links = [a["href"] for a in page.links if a.get("rel") == rel]
             target = BASE + entries[neighbor][0] + "/" if 0 <= neighbor < len(entries) else None
+            if (path, rel) in ((SUPPLEMENT_AFTER, "next"), (SUPPLEMENT_BEFORE, "prev")):
+                target = SUPPLEMENT
             require(links == ([target, target] if target else []), path + ": broken " + rel)
         all_blocks.extend(page.blocks)
     require([p["index"] for p in all_blocks] == expected_indices, "coverage/order mismatch")
@@ -179,7 +207,10 @@ def verify(root=ROOT):
     toc_chapters = [a["href"] for a in toc.links
                     if a.get("href", "").startswith(BASE) and "#" not in a["href"]
                     and a["href"] != BASE]
-    require(toc_chapters == [BASE + e[0] + "/" for e in entries], "TOC incomplete or reordered")
+    reading_routes = [BASE + e[0] + "/" for e in entries]
+    reading_routes.insert(reading_routes.index(SUPPLEMENT_BEFORE), SUPPLEMENT)
+    require(toc_chapters == reading_routes, "TOC incomplete or reordered")
+    parsed[SUPPLEMENT] = verify_supplement(root)
     for i, anchor in CLOSING_HEADINGS.items():
         require(any(p["index"] == i and p["tag"] == "h2" and p["attrs"].get("id") == anchor
                     for p in all_blocks), "closing heading missing: " + anchor)
@@ -206,7 +237,7 @@ def verify(root=ROOT):
     require(any(a.get("href") == BASE for a in proza.links), "prose index lacks novel link")
     catalog = json.loads((root / "publication/catalog.json").read_text(encoding="utf-8"))
     novel = [p for p in catalog["pages"] if p["path"].startswith(BASE)]
-    require([p["path"] for p in novel] == [BASE, *[BASE + e[0] + "/" for e in entries]],
+    require([p["path"] for p in novel] == [BASE, *reading_routes],
             "catalog inventory/order differs")
     require(all(p["language"] == "ru" and p["text_availability"] == "html_text" for p in novel),
             "novel catalog classifications differ")
@@ -214,7 +245,7 @@ def verify(root=ROOT):
             "private source tracked/staged")
     require(subprocess.run(["git", "check-ignore", "-q", "--", SOURCE], cwd=root).returncode == 0,
             "source ZIP is not excluded by Git")
-    return {"reading_pages": len(entries), "novel_html_pages": len(parsed),
+    return {"reading_pages": len(reading_routes), "novel_html_pages": len(parsed),
             "paragraphs": len(source_text), "nonblank_paragraphs": sum(bool(p.strip()) for p in source_text),
             "coverage_percent": 100, "raw_paragraphs_sha256": digest(source_text),
             "normalized_paragraphs_sha256": digest([normalized(p) for p in source_text]),

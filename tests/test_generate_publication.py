@@ -330,11 +330,11 @@ class PublicationTests(unittest.TestCase):
                             child.remove(alternate)
                 self.assertEqual(xml_semantics(ET.tostring(current)), xml_semantics(ET.tostring(historical)))
         catalog, feed, groups = generator.prepare(self.root)
-        self.assertEqual(len(feed["entries"]), 181)
-        self.assertEqual(sum(p["rss"] for p in catalog["pages"]), 147)
+        self.assertEqual(len(feed["entries"]), 182)
+        self.assertEqual(sum(p["rss"] for p in catalog["pages"]), 148)
         novel = [p for p in catalog["pages"] if p["path"].startswith("/proza/pereborsh/")]
-        self.assertEqual(len(novel), 29)
-        self.assertEqual(sum(p["page_type"] == "content" and p["rss"] for p in novel), 28)
+        self.assertEqual(len(novel), 30)
+        self.assertEqual(sum(p["page_type"] == "content" and p["rss"] for p in novel), 29)
         self.assertEqual(len(catalog["alternate_groups"]), 60)
         self.assertEqual(len(groups), 120)
         self.assertEqual(sum(len(p.get("resources", [])) for p in catalog["pages"]), 13)
@@ -371,8 +371,10 @@ class PublicationTests(unittest.TestCase):
                          {"book": 2, "novel": 1, "poem": 25, "article": 47})
         novel = next(w for w in works["items"] if w["type"] == "novel")
         self.assertEqual(novel["path"], "/proza/pereborsh/")
-        self.assertEqual(novel["parts"], ["/proza/pereborsh/vstuplenie/"] +
-                         [f"/proza/pereborsh/glava-{n:02}/" for n in range(1, 28)])
+        expected_parts = ["/proza/pereborsh/vstuplenie/"] + [
+            f"/proza/pereborsh/glava-{n:02}/" for n in range(1, 28)]
+        expected_parts.insert(18, "/proza/pereborsh/lyudi-i-pingviny/")
+        self.assertEqual(novel["parts"], expected_parts)
         self.assertEqual(works["excluded_content"],
                          ["/about/", "/articles/about/", "/en/about/", "/help/", "/en/help/",
                           "/articles/kolchan-dlya-strel-vremeni/atlas/",
@@ -1095,7 +1097,7 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(generator.run(self.root, write=True), 0)
             self.assertEqual({call.args[1] for call in renderer.call_args_list},
                              {p["path"] for p in catalog["pages"]})
-            self.assertEqual(replacer.call_count, 189)
+            self.assertEqual(replacer.call_count, 190)
         self.assertEqual(snapshot(self.root), before)
         outputs = generator.render(self.root)
         self.assertEqual(set(outputs), (set(generator.OUTPUTS + generator.WORK_OUTPUTS) |

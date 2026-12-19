@@ -116,3 +116,15 @@ Here `\u2028` denotes the preserved leading U+2028 character. All other HTML byt
 Validation: **PASS** with the private ZIP present, all 720 source-backed blocks, all 14 focused tests (including full/partial reverts, unrelated text/whitespace edits and existing tampering checks), publication `--check`, and `git diff --check`. Chromium screenshots at 320px/1280px show all five `ў` glyphs correctly, with preserved Belarusian metadata/verse formatting, no horizontal overflow and no script errors. Missing-ZIP CLI behavior was separately confirmed as **BLOCKED**. Final diff reviewed separately.
 
 Next: Operator review. Safe to proceed: **yes**. Safe to commit: **yes**, subject to operator review and separate authorization. No commit, push, deployment or SDS edits.
+
+## Web-only supplement: «Люди и пингвины»
+
+The author requested this chapter on 2026-12-18; the Operator provided its text
+on 2026-12-19. The web reader inserts `lyudi-i-pingviny/` between `glava-17/` and
+`glava-18/`, keeping all earlier routes and text. The supplied EM SPACE
+separators are rendered as individual paragraphs; wording and punctuation are
+unmodified. The neighboring «Флешбэк» was not supplied or included.
+
+The new chapter has a separate exact-text digest in `tools/verify_pereborsh.py`.
+The historical FB2 ZIP and its paragraph proof remain unchanged. The downloadable
+PDF and EPUB are the prior edition; neither file was rebuilt.

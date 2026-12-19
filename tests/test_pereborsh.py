@@ -10,6 +10,18 @@ from tools import verify_pereborsh as proof
 from tools import generate_publication as generator
 
 
+class PereborshSupplementTests(unittest.TestCase):
+    def test_exact_supplied_text_and_neighbor_navigation(self):
+        proof.verify_supplement()
+        toc = (proof.ROOT / "proza/pereborsh/index.html").read_text(encoding="utf-8")
+        page = proof.ReadingHTML(toc)
+        links = [a["href"] for a in page.links]
+        index = links.index(proof.SUPPLEMENT)
+        self.assertEqual(links[index - 1:index + 2],
+                         [proof.SUPPLEMENT_AFTER, proof.SUPPLEMENT, proof.SUPPLEMENT_BEFORE])
+        self.assertEqual(links.count(proof.SUPPLEMENT), 1)
+
+
 class PereborshDownloadTests(unittest.TestCase):
     def test_approved_download_bytes_links_and_publication_metadata_agree(self):
         catalog = generator.load_json(proof.ROOT / "publication/catalog.json")
@@ -56,7 +68,7 @@ class PereborshDownloadTests(unittest.TestCase):
 class PereborshTests(unittest.TestCase):
     def test_complete_source_matches_reading_pages(self):
         result = proof.verify()
-        self.assertEqual((result["novel_html_pages"], result["reading_pages"]), (29, 28))
+        self.assertEqual((result["novel_html_pages"], result["reading_pages"]), (30, 29))
         self.assertEqual((result["paragraphs"], result["coverage_percent"]), (720, 100))
         self.assertEqual(result["corrected_blocks"], [614, 615, 620, 622, 624])
         self.assertEqual(result["raw_paragraphs_sha256"],
