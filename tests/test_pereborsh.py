@@ -17,9 +17,10 @@ class PereborshSupplementTests(unittest.TestCase):
         page = proof.ReadingHTML(toc)
         links = [a["href"] for a in page.links]
         index = links.index(proof.SUPPLEMENT)
-        self.assertEqual(links[index - 1:index + 2],
-                         [proof.SUPPLEMENT_AFTER, proof.SUPPLEMENT, proof.SUPPLEMENT_BEFORE])
+        self.assertEqual(links[index - 1:index + 3],
+                         [proof.SUPPLEMENT_AFTER, proof.SUPPLEMENT, proof.FLASHBACK, proof.SUPPLEMENT_BEFORE])
         self.assertEqual(links.count(proof.SUPPLEMENT), 1)
+        self.assertEqual(links.count(proof.FLASHBACK), 1)
 
 
 class PereborshDownloadTests(unittest.TestCase):
@@ -28,10 +29,10 @@ class PereborshDownloadTests(unittest.TestCase):
         page = next(p for p in catalog["pages"] if p["path"] == "/proza/pereborsh/")
         html = generator.validate_html(proof.ROOT, page)
         expected = (
-            ("pdf", "application/pdf", 5229145,
-             "d44ab53e0fe4a5795014cd7eaf5eb9d49ec19effecda1418a838b8c3c9f7d18e"),
-            ("epub", "application/epub+zip", 3780568,
-             "1021a381ccec0b338a3575724419518f803534453c09354d22bbe891835b0a56"),
+            ("pdf", "application/pdf", 5268785,
+             "45ba4b2900d0375610f68efc5aedf7646807a5f8c7ac1030bb1e2a8964c5c82a"),
+            ("epub", "application/epub+zip", 3784660,
+             "20ca0f0350a5f002f13c579f55ac245a183e6a3d9799b36a797fa05b3108b7da"),
         )
         self.assertEqual(len(page["resources"]), 2)
         for resource, (extension, mime, size, digest) in zip(page["resources"], expected):
@@ -68,7 +69,7 @@ class PereborshDownloadTests(unittest.TestCase):
 class PereborshTests(unittest.TestCase):
     def test_complete_source_matches_reading_pages(self):
         result = proof.verify()
-        self.assertEqual((result["novel_html_pages"], result["reading_pages"]), (30, 29))
+        self.assertEqual((result["novel_html_pages"], result["reading_pages"]), (31, 30))
         self.assertEqual((result["paragraphs"], result["coverage_percent"]), (720, 100))
         self.assertEqual(result["corrected_blocks"], [614, 615, 620, 622, 624])
         self.assertEqual(result["raw_paragraphs_sha256"],

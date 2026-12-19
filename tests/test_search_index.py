@@ -98,7 +98,7 @@ class SearchIndexTests(unittest.TestCase):
 
     def test_inventory_and_no_duplicate_bodies(self):
         by_url = {p["url"]: p for p in self.pages}
-        self.assertEqual(len(self.pages), 107)
+        self.assertEqual(len(self.pages), 108)
         self.assertEqual(len(by_url), len(self.pages))
         catalog = {generator.SITE + p["path"]: p for p in self.catalog["pages"]}
         for url, page in by_url.items():
@@ -119,6 +119,9 @@ class SearchIndexTests(unittest.TestCase):
         chapter = by_url[generator.SITE + "/proza/pereborsh/lyudi-i-pingviny/"]
         self.assertIn("ЛЮДИ И ПИНГВИНЫ", chapter["title"])
         self.assertIn("Значит, так...", chapter["text"])
+        flashback = by_url[generator.SITE + "/proza/pereborsh/flashback/"]
+        self.assertIn("ФЛЕШБЭК", flashback["title"])
+        self.assertIn("В студенческие годы", flashback["text"])
         for number in range(1, 28):
             self.assertTrue(by_url[generator.SITE + f"/proza/pereborsh/glava-{number:02}/"]["text"])
         for page in self.catalog["pages"]:

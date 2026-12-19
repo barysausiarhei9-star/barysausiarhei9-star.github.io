@@ -128,3 +128,20 @@ unmodified. The neighboring «Флешбэк» was not supplied or included.
 The new chapter has a separate exact-text digest in `tools/verify_pereborsh.py`.
 The historical FB2 ZIP and its paragraph proof remain unchanged. The downloadable
 PDF and EPUB are the prior edition; neither file was rebuilt.
+
+## Supplemental reading and refreshed downloads
+
+On 2026-12-19 the author approved adding «Флешбэк», and the Operator provided
+the exact section and requested a matching PDF and EPUB. The sequence is
+`glava-17/` → `lyudi-i-pingviny/` → `flashback/` → `glava-18/`. Existing routes
+and original reading bodies are unchanged. The two added texts are independently
+checked against their supplied-text digests; the earlier FB2 ZIP and original
+paragraph checks remain the historical baseline.
+
+- PDF: 148 A5 pages, up from 144; 36 linked contents entries and bookmarks.
+  Additions begin on pp. 91 and 93. Every original non-contents page matches
+  its earlier rendered area and text above the folio.
+- EPUB: both additions are in the manifest, reading order and linked contents.
+  Original chapter, cover and stylesheet bytes are unchanged.
+- The previous downloads are retained in Git history at `b86abc7`; the public
+  download paths do not change. File integrity is pinned in `tests/test_pereborsh.py`.

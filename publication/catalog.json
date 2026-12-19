@@ -471,6 +471,14 @@
       "rss": true
     },
     {
+      "path": "/proza/pereborsh/flashback/",
+      "title": "ФЛЕШБЭК — Переборщ — Елена Березина",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": true
+    },
+    {
       "path": "/proza/pereborsh/glava-18/",
       "title": "ГЛАВА КИБЕРНАДЦАТАЯ. ОТ УЛИЦКОЙ И РОЗОВА ДЛЯ ПЕТРОВЫХ И СИДОРОВЫХ. — Переборщ — Елена Березина",
       "language": "ru",
@@ -1916,6 +1924,7 @@
           "/proza/pereborsh/glava-16/",
           "/proza/pereborsh/glava-17/",
           "/proza/pereborsh/lyudi-i-pingviny/",
+          "/proza/pereborsh/flashback/",
           "/proza/pereborsh/glava-18/",
           "/proza/pereborsh/glava-19/",
           "/proza/pereborsh/glava-20/",
