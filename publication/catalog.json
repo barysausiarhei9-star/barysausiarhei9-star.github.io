@@ -1892,6 +1892,30 @@
       "page_type": "content",
       "text_availability": "html_text",
       "rss": false
+    },
+    {
+      "path": "/kniga/zemlya-moey-dushi/",
+      "title": "«Земля моей души» — Елена Леонидовна Березина",
+      "language": "ru",
+      "page_type": "content",
+      "text_availability": "html_text",
+      "rss": false,
+      "resources": [
+        {
+          "id": "https://schrodingercat.org/assets/books/zemlya-moey-dushi.pdf",
+          "url": "https://schrodingercat.org/assets/books/zemlya-moey-dushi.pdf",
+          "language": "ru",
+          "content_type": "application/pdf",
+          "title": "Земля моей души"
+        },
+        {
+          "id": "https://schrodingercat.org/assets/books/zemlya-moey-dushi.epub",
+          "url": "https://schrodingercat.org/assets/books/zemlya-moey-dushi.epub",
+          "language": "ru",
+          "content_type": "application/epub+zip",
+          "title": "Земля моей души"
+        }
+      ]
     }
   ],
   "works": {
@@ -1939,6 +1963,10 @@
       },
       {
         "path": "/kniga/lunnoyu-dorozhkoy/",
+        "type": "book"
+      },
+      {
+        "path": "/kniga/zemlya-moey-dushi/",
         "type": "book"
       },
       {

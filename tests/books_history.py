@@ -12,7 +12,9 @@ BOOKS_PAIR = {"ru": "/kniga/", "en": "/en/book/"}
 BOOKS_PATHS = set(BOOKS_PAIR.values())
 SELECTED_PROSE_PAIR = {language: path + "lunnoyu-dorozhkoy/" for language, path in BOOKS_PAIR.items()}
 SELECTED_PROSE_PATHS = set(SELECTED_PROSE_PAIR.values())
-BOOKS_URLS = {generator.SITE + path for path in BOOKS_PATHS | SELECTED_PROSE_PATHS}
+POETRY_BOOK_PATH = "/kniga/zemlya-moey-dushi/"
+COLLECTION_PATHS = SELECTED_PROSE_PATHS | {POETRY_BOOK_PATH}
+BOOKS_URLS = {generator.SITE + path for path in BOOKS_PATHS | COLLECTION_PATHS}
 BOOKS_EDITED_PAGES = BOOKS_PATHS | {"/help/", "/en/help/"}
 
 NOVEL_SUPPLEMENT = "/proza/pereborsh/lyudi-i-pingviny/"
@@ -43,11 +45,11 @@ def historical_catalog(catalog, previous):
                                    if group not in (BOOKS_PAIR, SELECTED_PROSE_PAIR)]
     original_pages = {page["path"]: page for page in previous["pages"] if page["path"] in BOOKS_PATHS}
     catalog["pages"] = [original_pages.get(page["path"], page) for page in catalog["pages"]
-                        if page["path"] not in SELECTED_PROSE_PATHS | NOVEL_ADDITIONS]
+                        if page["path"] not in COLLECTION_PATHS | NOVEL_ADDITIONS]
     for page in catalog["pages"]:
         restore_pre_refresh_title(page)
     catalog["works"]["items"] = [work for work in catalog["works"]["items"]
-                                 if work["path"] not in SELECTED_PROSE_PATHS]
+                                 if work["path"] not in COLLECTION_PATHS]
     for work in catalog["works"]["items"]:
         if work["path"] == "/proza/pereborsh/":
             work["parts"] = [part for part in work["parts"] if part not in NOVEL_ADDITIONS]
@@ -76,7 +78,7 @@ def assert_historical_authored_pages(test, names, old):
 
 
 def without_books_records(data, key):
-    changed_urls = ({generator.SITE + path for path in BOOKS_EDITED_PAGES | SELECTED_PROSE_PATHS}
+    changed_urls = ({generator.SITE + path for path in BOOKS_EDITED_PAGES | COLLECTION_PATHS}
                     if key == "pages" else BOOKS_URLS)
     changed_urls = changed_urls | {generator.SITE + p for p in NOVEL_ADDITIONS}
     data[key] = [entry for entry in data[key] if entry.get("url", entry.get("id")) not in changed_urls]
